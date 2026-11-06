@@ -800,13 +800,13 @@ const AppContent: React.FC = () => {
 
   useEffect(() => {
     if (!isAdmin || !currentProject) return;
+    // Geospatial map needs the geospatial segment. Questionnaire Manager stays
+    // reachable for admins even when the segment is off, so they can design
+    // forms before turning the segment back on for enumerators.
     if (adminMode === 'geospatial' && !currentProjectHasGeo) {
-      setAdminMode(currentProjectHasQuestionnaire ? 'questionnaire' : 'home');
+      setAdminMode('questionnaire');
     }
-    if (adminMode === 'questionnaire' && !currentProjectHasQuestionnaire) {
-      setAdminMode(currentProjectHasGeo ? 'geospatial' : 'home');
-    }
-  }, [isAdmin, currentProject, adminMode, currentProjectHasGeo, currentProjectHasQuestionnaire]);
+  }, [isAdmin, currentProject, adminMode, currentProjectHasGeo]);
 
 
   useEffect(() => {
@@ -3313,10 +3313,11 @@ const AppContent: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {currentProjectHasGeo && (
                 <button
+                  type="button"
                   onClick={() => setAdminMode('geospatial')}
                   className="group relative text-left bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
                 >
-                  <div className="absolute -top-12 -right-12 w-40 h-40 bg-blue-100/60 rounded-full blur-2xl group-hover:bg-blue-200/70 transition-colors" />
+                  <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 bg-blue-100/60 rounded-full blur-2xl group-hover:bg-blue-200/70 transition-colors" />
                   <div className="relative">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-200 mb-4">
                       <MapIcon size={26} className="text-white" />
@@ -3346,11 +3347,11 @@ const AppContent: React.FC = () => {
               )}
 
               <button
+                type="button"
                 onClick={() => setAdminMode('questionnaire')}
-                disabled={!currentProjectHasQuestionnaire}
                 className="group relative text-left bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-indigo-300 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
               >
-                <div className="absolute -top-12 -right-12 w-40 h-40 bg-indigo-100/60 rounded-full blur-2xl group-hover:bg-indigo-200/70 transition-colors" />
+                <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 bg-indigo-100/60 rounded-full blur-2xl group-hover:bg-indigo-200/70 transition-colors" />
                 <div className="relative">
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-200 mb-4">
                     <ClipboardList size={26} className="text-white" />
@@ -3378,6 +3379,11 @@ const AppContent: React.FC = () => {
                       )
                     )}
                   </div>
+                  {!currentProjectHasQuestionnaire && (
+                    <p className="mt-3 text-[11px] font-semibold text-amber-700">
+                      Enumerator questionnaire segment is off — you can still manage surveys here.
+                    </p>
+                  )}
                 </div>
               </button>
 
@@ -3567,17 +3573,19 @@ const AppContent: React.FC = () => {
     );
   }
 
-  if (isAdmin && adminMode === 'questionnaire' && currentProjectHasQuestionnaire) {
+  if (isAdmin && adminMode === 'questionnaire') {
     return (
       <>
-        <QuestionnaireManager
-          project={currentProject}
-          onClose={() => setAdminMode('home')}
-          onSelectQuestionnaire={(questionnaire) => {
-            setSelectedQuestionnaire(questionnaire);
-            setAdminMode('geospatial');
-          }}
-        />
+        <Suspense fallback={<ScreenFallback label="Loading questionnaires…" />}>
+          <QuestionnaireManager
+            project={currentProject}
+            onClose={() => setAdminMode('home')}
+            onSelectQuestionnaire={(questionnaire) => {
+              setSelectedQuestionnaire(questionnaire);
+              setAdminMode(currentProjectHasGeo ? 'geospatial' : 'home');
+            }}
+          />
+        </Suspense>
         {showUserManagement && (
           <div className="fixed top-0 right-0 h-full z-[1003] flex animate-in slide-in-from-right duration-300">
             <PanelSuspense
@@ -3596,17 +3604,19 @@ const AppContent: React.FC = () => {
     );
   }
 
-  if (isAdmin && !currentProjectHasGeo && currentProjectHasQuestionnaire) {
+  if (isAdmin && !currentProjectHasGeo) {
     return (
       <>
-        <QuestionnaireManager
-          project={currentProject}
-          onClose={() => setAdminMode('home')}
-          onSelectQuestionnaire={(questionnaire) => {
-            setSelectedQuestionnaire(questionnaire);
-            setAdminMode('questionnaire');
-          }}
-        />
+        <Suspense fallback={<ScreenFallback label="Loading questionnaires…" />}>
+          <QuestionnaireManager
+            project={currentProject}
+            onClose={() => setAdminMode('home')}
+            onSelectQuestionnaire={(questionnaire) => {
+              setSelectedQuestionnaire(questionnaire);
+              setAdminMode('questionnaire');
+            }}
+          />
+        </Suspense>
         {showUserManagement && (
           <div className="fixed top-0 right-0 h-full z-[1003] flex animate-in slide-in-from-right duration-300">
             <PanelSuspense
