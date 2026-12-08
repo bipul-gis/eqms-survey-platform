@@ -198,30 +198,25 @@ export const GeospatialFeatureImportModal: React.FC<GeospatialFeatureImportModal
     : [];
 
   return (
-    <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200 flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-sky-600 to-indigo-700 px-6 py-4 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-xl">
-              <Upload size={22} className="text-white" />
+    <div className="flex flex-col h-full bg-white shadow-2xl border-r border-gray-200 w-full sm:w-[440px] md:w-[500px] lg:w-[540px]" role="dialog" aria-label="Import map layers">
+        {/* Header — matches the Manage Map Layers panel */}
+        <header className="flex items-center justify-between border-b border-gray-100 bg-gray-50/70 px-4 py-3 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-sky-100 flex items-center justify-center text-sky-700 shrink-0">
+              <Upload size={18} />
             </div>
-            <div>
-              <h3 className="text-base font-bold">Import Geospatial Features</h3>
-              <p className="text-xs text-sky-100">Project: {projectName} · Multi-layer GeoJSON / Shapefile ZIP</p>
+            <div className="min-w-0">
+              <h2 className="font-semibold text-gray-800 text-sm truncate">Import Map Layers</h2>
+              <p className="text-[11px] text-gray-500 truncate">Add GeoJSON or Shapefile ZIP files</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1 hover:bg-white/20 rounded-full transition"
-          >
+          <button type="button" onClick={onClose} className="p-1 hover:bg-gray-200 rounded-full transition-colors text-gray-500 shrink-0 ml-2" aria-label="Close import panel">
             <X size={20} />
           </button>
-        </div>
+        </header>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto space-y-4 flex-1">
+        <div className="p-4 overflow-y-auto space-y-4 flex-1 min-h-0">
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3.5 text-xs flex items-start gap-2.5">
               <AlertCircle size={16} className="shrink-0 mt-0.5" />
@@ -265,12 +260,12 @@ export const GeospatialFeatureImportModal: React.FC<GeospatialFeatureImportModal
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600">Map layers</h4>
-                <span className="text-[10px] text-slate-400">{files.length} selected</span>
+                <span className="text-[11px] text-slate-400">{files.length} selected</span>
               </div>
               {files.map((selectedFile, index) => (
                 <label key={`${selectedFile.name}_${index}`} className="flex items-center gap-2">
                   <Layers size={14} className="shrink-0 text-sky-600" />
-                  <span className="w-36 shrink-0 truncate text-[10px] text-slate-500" title={selectedFile.name}>
+                  <span className="w-36 shrink-0 truncate text-[11px] text-slate-500" title={selectedFile.name}>
                     {selectedFile.name}
                   </span>
                   <input
@@ -292,35 +287,35 @@ export const GeospatialFeatureImportModal: React.FC<GeospatialFeatureImportModal
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center justify-between">
                 <span>{parsedFeatures.length} features across {layerNames.length} layer{layerNames.length === 1 ? '' : 's'}</span>
-                <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
                   Valid GeoJSON
                 </span>
               </h4>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="bg-white p-2.5 rounded-lg border border-slate-200">
                   <div className="text-base font-bold text-sky-700">{summary.points}</div>
-                  <div className="text-[11px] text-slate-500 font-medium">Points</div>
+                  <div className="text-[12px] text-slate-500 font-medium">Points</div>
                 </div>
                 <div className="bg-white p-2.5 rounded-lg border border-slate-200">
                   <div className="text-base font-bold text-indigo-700">{summary.lines}</div>
-                  <div className="text-[11px] text-slate-500 font-medium">Lines</div>
+                  <div className="text-[12px] text-slate-500 font-medium">Lines</div>
                 </div>
                 <div className="bg-white p-2.5 rounded-lg border border-slate-200">
                   <div className="text-base font-bold text-teal-700">{summary.polygons}</div>
-                  <div className="text-[11px] text-slate-500 font-medium">Polygons</div>
+                  <div className="text-[12px] text-slate-500 font-medium">Polygons</div>
                 </div>
               </div>
 
               {sampleAttributes.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-slate-200">
-                  <p className="text-[11px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
+                  <p className="text-[12px] font-semibold text-slate-600 mb-1 flex items-center gap-1">
                     <Eye size={12} /> Sample Attributes Table ({sampleAttributes.length} columns)
                   </p>
                   <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto">
                     {sampleAttributes.map(([key, val]) => (
                       <span
                         key={key}
-                        className="text-[10px] px-2 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-mono"
+                        className="text-[11px] px-2 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-mono"
                         title={`${key}: ${String(val)}`}
                       >
                         <strong>{key}</strong>: {String(val).slice(0, 20)}
@@ -332,14 +327,14 @@ export const GeospatialFeatureImportModal: React.FC<GeospatialFeatureImportModal
             </div>
           )}
 
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-[12px] text-slate-500 leading-relaxed">
             Imported features will appear on the interactive map for this project. Enumerators assigned to this
             project can view them, edit their attribute table, and conduct linked questionnaire surveys.
           </p>
         </div>
 
         {/* Footer */}
-        <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
+        <div className="bg-slate-50 px-4 py-3 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -356,7 +351,6 @@ export const GeospatialFeatureImportModal: React.FC<GeospatialFeatureImportModal
             <><Check size={14} /> Start upload {parsedFeatures.length > 0 ? `${parsedFeatures.length} features` : ''}</>
           </button>
         </div>
-      </div>
     </div>
   );
 };

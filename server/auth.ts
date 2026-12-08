@@ -16,6 +16,7 @@ import {
   clearDeletedEmailBlock,
   findUserByEmail,
   findUserById,
+  updateUser,
   isUserBlocked,
   isWhitelistedAdmin,
   userToProfile,
@@ -116,11 +117,25 @@ export async function resolveSessionByToken(token: string) {
 
 export async function adminCreateEnumerator(
   adminId: string,
-  input: { email: string; password: string; displayName: string; mobileNumber?: string }
+  input: { email: string; password: string; displayName: string; mobileNumber?: string; projectId?: string },
+  role: 'enumerator' | 'team' = 'enumerator'
 ) {
   const email = input.email.trim().toLowerCase();
-  if (await findUserByEmail(email)) {
+  const projectIds = input.projectId ? [input.projectId] : [];
+  const existing = await findUserByEmail(email);
+  if (existing) {
+    // An enumerator who already works elsewhere is added to this project; the password is unchanged.
+    if (role === 'enumerator' && existing.role === 'enumerator' && input.projectId) {
+      if (!existing.projectIds.includes(input.projectId)) {
+        const updated = await updateUser(existing.id, { projectIds: [...existing.projectIds, input.projectId] });
+        return userToProfile(updated!);
+      }
+      throw new Error('This enumerator is already in the project.');
+    }
     throw new Error('An account with this email already exists.');
+  }
+  if (input.password.length < 6) {
+    throw new Error('Password must be at least 6 characters.');
   }
   const uid = randomUUID();
   const user = await createUser({
@@ -128,8 +143,9 @@ export async function adminCreateEnumerator(
     email,
     displayName: input.displayName,
     mobileNumber: input.mobileNumber,
-    role: 'enumerator',
+    role,
     status: 'approved',
+    projectIds,
   });
   await setUserPassword(user.id, input.password);
   await clearDeletedEmailBlock(email);
@@ -139,7 +155,7 @@ export async function adminCreateEnumerator(
 /** Replace an enumerator's password and return the one-time cleartext to the admin. */
 export async function adminResetEnumeratorPassword(userId: string): Promise<string> {
   const user = await findUserById(userId);
-  if (!user || user.role !== 'enumerator') {
+  if (!user || user.role === 'admin') {
     throw new Error('Enumerator account not found.');
   }
   const password = randomUUID().replace(/-/g, '') + 'aA7!';

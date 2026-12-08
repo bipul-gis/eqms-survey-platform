@@ -58,7 +58,9 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(''); // "Add project" dialog search
+  const [filter, setFilter] = useState(''); // filters the projects already added
+  const [showAdd, setShowAdd] = useState(false);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [allMisProjects, setAllMisProjects] = useState<Project[] | null>(null);
   const [misLoading, setMisLoading] = useState(false);
@@ -129,11 +131,11 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
   }, [search, allMisProjects, misLoading]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = filter.trim().toLowerCase();
     return projects.filter((p) =>
       q ? `${p.name} ${p.code} ${p.description || ''}`.toLowerCase().includes(q) : true
     );
-  }, [projects, search]);
+  }, [projects, filter]);
 
   const searchResults = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -157,6 +159,7 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
           return [...rest, saved].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
         });
         setSearch('');
+        setShowAdd(false);
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -166,7 +169,8 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
   };
 
   const { userProfile } = useAuth();
-  const isAdmin = isAdminProp ?? (userProfile?.role === 'admin' || true);
+  // Only true admins add projects or delete data.
+  const isAdmin = userProfile?.role === 'admin' && isAdminProp !== false;
 
   const [projectToPurge, setProjectToPurge] = useState<Project | null>(null);
   const [purgeConfirmText, setPurgeConfirmText] = useState('');
@@ -209,8 +213,8 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
                 />
                 <span>Geosurvey</span>
               </h1>
-              <p className="text-[11px] sm:text-xs text-slate-500 truncate">
-                Admin · {currentUserName || 'Signed in'} · Select a project to continue
+              <p className="text-[12px] sm:text-xs text-slate-500 truncate">
+                {isAdmin ? 'Admin' : 'Project team'} · {currentUserName || 'Signed in'} · Select a project to continue
               </p>
             </div>
           </div>
@@ -221,7 +225,7 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
                 className="text-xs font-semibold px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-blue-600 inline-flex items-center gap-1.5 transition-colors"
                 title="My Profile"
               >
-                <User size={14} /> My Profile
+                <User size={14} /> <span className="hidden sm:inline">My Profile</span>
               </button>
             )}
             <button
@@ -234,7 +238,7 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
               className="text-xs font-semibold px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 inline-flex items-center gap-1"
               title="Reload projects"
             >
-              <RefreshCw size={14} /> Refresh
+              <RefreshCw size={14} /> <span className="hidden sm:inline">Refresh</span>
             </button>
             {onSignOut && (
               <button
@@ -242,7 +246,7 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
                 className="text-xs font-semibold px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-red-600 inline-flex items-center gap-1 transition-colors"
                 title="Sign out"
               >
-                <LogOut size={14} /> Sign out
+                <LogOut size={14} /> <span className="hidden sm:inline">Sign out</span>
               </button>
             )}
           </div>
@@ -250,33 +254,51 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
-        <div className="flex items-end justify-between gap-3 flex-wrap mb-5">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-800">Projects</h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Active GeoSurvey projects open immediately. Search to find other MIS projects and
-              activate them.
-            </p>
-          </div>
-          <div className="inline-flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 max-w-md">
-            <Info size={14} className="mt-0.5 shrink-0" />
-            <span>Projects are read-only here and managed in MIS.</span>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-800">
+            Projects
+            {!loading && <span className="ml-2 text-sm font-semibold text-slate-400">{projects.length}</span>}
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {projects.length > 6 && (
+              <input
+                type="search"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                placeholder="Search projects…"
+                aria-label="Search projects"
+                className="w-56 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-400"
+              />
+            )}
+            {isAdmin && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowAdd(true)}
+                  className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+                >
+                  + Add project
+                </button>
+              </>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-3 flex-wrap mb-5">
-          <span className="text-sm font-semibold text-slate-700">Select project</span>
-          <div className="relative flex-1 min-w-[220px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search MIS projects by name or code…"
-              className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
-            />
+        {isAdmin && showAdd && (
+          <Dialog title="Add project" onClose={() => { setShowAdd(false); setSearch(''); }}>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                autoFocus
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Type a project name or code…"
+                className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
             {showSearchDropdown && (
-              <div className="absolute z-20 mt-2 w-full rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden">
+              <div className="mt-3 max-h-[50dvh] overflow-y-auto rounded-xl border border-slate-200">
                 {misLoading && (
                   <div className="px-4 py-3 text-xs text-slate-500 inline-flex items-center gap-2">
                     <Loader2 size={14} className="animate-spin" />
@@ -311,18 +333,7 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
                       className="px-4 py-3 border-b last:border-b-0 border-slate-100"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <label className="flex items-start gap-3 flex-1 min-w-0 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                            checked={active}
-                            disabled={activatingId === p.id}
-                            onChange={() => {
-                              if (activatingId !== p.id) {
-                                void handleToggleActive(p, active);
-                              }
-                            }}
-                          />
+                        <div className="min-w-0 flex-1">
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-slate-400 uppercase tracking-wide">
                               {p.code || '—'}
@@ -330,24 +341,25 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
                             <div className="text-sm font-semibold text-slate-800 truncate">{p.name}</div>
                             <div className="text-xs text-slate-500 truncate">{p.description || 'PM: —'}</div>
                           </div>
-                        </label>
-                        <span className="text-[11px] font-semibold text-blue-700 shrink-0">
-                          {activatingId === p.id
-                            ? active
-                              ? 'Removing…'
-                              : 'Adding…'
-                            : active
-                              ? 'GeoSurvey'
-                              : 'Mark as GeoSurvey'}
-                        </span>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={activatingId === p.id}
+                          onClick={() => void handleToggleActive(p, active)}
+                          className={`shrink-0 self-center rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${
+                            active ? 'border border-slate-200 text-slate-600 hover:bg-slate-100' : 'bg-blue-600 text-white hover:bg-blue-700'
+                          }`}
+                        >
+                          {activatingId === p.id ? 'Saving…' : active ? 'Remove' : 'Add'}
+                        </button>
                       </div>
                     </div>
                   );
                 })}
               </div>
             )}
-          </div>
-        </div>
+          </Dialog>
+        )}
 
         {purgeNotice && (
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-4 py-3 mb-4 flex items-start justify-between gap-2 text-sm">
@@ -388,10 +400,10 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
             <Folder size={32} className="mx-auto mb-3 text-slate-300" />
             <p className="text-sm font-semibold text-slate-700">
-              No active GeoSurvey projects yet.
+              No projects yet.
             </p>
             <p className="text-xs text-slate-500 mt-1">
-              Search above, then add the MIS projects you want active in GeoSurvey.
+              {isAdmin ? 'Use “+ Add project” to pick one from MIS.' : 'Ask an administrator to give you access to a project.'}
             </p>
           </div>
         ) : (
@@ -529,6 +541,33 @@ export const ProjectPicker: React.FC<ProjectPickerProps> = ({
   );
 };
 
+const Dialog: React.FC<{
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}> = ({ title, subtitle, onClose, children }) => (
+  <div className="fixed inset-0 z-40 flex items-start justify-center bg-black/40 p-4 pt-[12dvh]" onClick={onClose}>
+    <div
+      role="dialog"
+      aria-label={title}
+      className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-base font-bold text-slate-800">{title}</h3>
+          {subtitle && <p className="mt-0.5 text-xs text-slate-500 line-clamp-2">{subtitle}</p>}
+        </div>
+        <button type="button" onClick={onClose} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+          Close
+        </button>
+      </div>
+      {children}
+    </div>
+  </div>
+);
+
 // ---------------------------------------------------------------------------
 // Project card
 // ---------------------------------------------------------------------------
@@ -559,157 +598,91 @@ const ProjectCard: React.FC<{
   const segGeo = project.segments?.geospatial === true;
   const segQ = project.segments?.questionnaire !== false;
   const boundaryAppliesTo = project.segments?.boundaryAppliesTo;
-  const boundaryGeo = boundaryAppliesTo === 'geospatial' || boundaryAppliesTo === 'both';
   const boundaryQsn = boundaryAppliesTo === 'questionnaire' || boundaryAppliesTo === 'both';
 
   return (
     <div
-      className={`group rounded-xl border bg-white shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col ${
+      className={`group rounded-xl border bg-white shadow-sm hover:shadow-md transition-all flex flex-col ${
         isArchived ? 'opacity-70 border-slate-200' : 'border-slate-200'
       }`}
     >
-      <div className="px-4 pt-4 pb-3 border-b border-slate-100">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              Project Code · {project.code || '—'}
-            </p>
-            <h3 className="text-sm font-bold text-slate-800 mt-0.5 leading-tight line-clamp-2">
-              {project.name}
-            </h3>
-          </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full shrink-0">
-            Active
-          </span>
-        </div>
-        {project.description && (
-          <p className="text-[11px] text-slate-500 mt-2 line-clamp-2">
-            {project.description}
-          </p>
-        )}
-      </div>
-
-      <div className="px-4 py-3 space-y-2 text-xs text-slate-600">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          Survey segments
+      <div className="px-4 pt-4 pb-3 flex-1">
+        <h3 className="text-sm font-bold text-slate-800 leading-snug line-clamp-2" title={project.name}>
+          {project.name}
+        </h3>
+        <p className="mt-1.5 text-xs text-slate-500 truncate">
+          {[project.code, project.description].filter(Boolean).join(' · ') || '—'}
         </p>
-        <label className="flex items-center justify-between gap-2 cursor-pointer select-none">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin size={12} className={segGeo ? 'text-blue-600' : 'text-slate-400'} />
-            <span className={segGeo ? 'text-blue-800 font-semibold' : 'text-slate-500'}>
-              Geospatial
-            </span>
-          </span>
-          <input
-            type="checkbox"
-            checked={segGeo}
-            disabled={busy || isArchived}
-            onChange={(e) => {
-              const geospatial = e.target.checked;
-              void onSegmentsChange({
-                geospatial,
-                ...(geospatial ? { boundaryAppliesTo: 'both' as const } : {}),
-              });
-            }}
-            className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-          />
-        </label>
-        <label className="flex items-center justify-between gap-2 cursor-pointer select-none">
-          <span className="inline-flex items-center gap-1.5">
-            <ClipboardList size={12} className={segQ ? 'text-emerald-600' : 'text-slate-400'} />
-            <span className={segQ ? 'text-emerald-800 font-semibold' : 'text-slate-500'}>
-              Questionnaire{segQ ? ` · ${questionnaireCount}` : ''}
-            </span>
-          </span>
-          <input
-            type="checkbox"
-            checked={segQ}
-            disabled={busy || isArchived}
-            onChange={(e) => {
-              const questionnaire = e.target.checked;
-              void onSegmentsChange({ questionnaire });
-            }}
-            className="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-          />
-        </label>
-        {segGeo && (
-          <div className="rounded-lg border border-cyan-100 bg-cyan-50/70 px-2.5 py-2 space-y-1.5">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-700">
-              Apply boundary to
-            </p>
-            <label className="flex items-center gap-2 cursor-pointer select-none text-xs">
+        <div className="mt-3 space-y-2 border-t border-slate-100 pt-3 text-sm text-slate-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Survey types</p>
+            <label className="flex items-center justify-between gap-2 cursor-pointer select-none">
+              <span className="inline-flex items-center gap-2"><MapPin size={14} /> Map survey</span>
               <input
                 type="checkbox"
-                checked={boundaryGeo}
+                checked={segGeo}
                 disabled={busy || isArchived}
                 onChange={(e) => {
-                  const geo = e.target.checked;
-                  const next = geo && boundaryQsn ? 'both' : geo ? 'geospatial' : boundaryQsn ? 'questionnaire' : undefined;
-                  void onSegmentsChange({ boundaryAppliesTo: next || ('geospatial' as any) });
-                }}
-                className="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
-              />
-              <span className={boundaryGeo ? 'text-cyan-900 font-semibold' : 'text-slate-500'}>
-                Geospatial Survey
-              </span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer select-none text-xs">
-              <input
-                type="checkbox"
-                checked={boundaryQsn}
-                disabled={busy || isArchived}
-                onChange={(e) => {
-                  const qsn = e.target.checked;
-                  const next = boundaryGeo && qsn ? 'both' : boundaryGeo ? 'geospatial' : qsn ? 'questionnaire' : undefined;
+                  const geospatial = e.target.checked;
                   void onSegmentsChange({
-                    boundaryAppliesTo: next || ('geospatial' as any),
-                    questionnaireGeofence: qsn,
+                    geospatial,
+                    ...(geospatial ? { boundaryAppliesTo: 'both' as const } : {}),
                   });
                 }}
-                className="rounded border-slate-300 text-cyan-600 focus:ring-cyan-500"
+                className="h-4 w-4 rounded border-slate-300 text-blue-600"
               />
-              <span className={boundaryQsn ? 'text-cyan-900 font-semibold' : 'text-slate-500'}>
-                Questionnaire Survey
-              </span>
             </label>
-            <p className="text-[10px] text-slate-500 leading-snug">
-              Enumerators can survey inside their assigned SHP zones or within{' '}
-              {ASSIGNED_ZONE_BUFFER_METERS} m outside the boundary for checked survey types.
-            </p>
-          </div>
-        )}
-        {!segGeo && (
-          <p className="text-[10px] text-slate-400 leading-relaxed">
-            Turn on Geospatial to import zone SHP files and assign map areas.
-          </p>
-        )}
+            <label className="flex items-center justify-between gap-2 cursor-pointer select-none">
+              <span className="inline-flex items-center gap-2"><ClipboardList size={14} /> Questionnaire{segQ ? ` · ${questionnaireCount}` : ''}</span>
+              <input
+                type="checkbox"
+                checked={segQ}
+                disabled={busy || isArchived}
+                onChange={(e) => void onSegmentsChange({ questionnaire: e.target.checked })}
+                className="h-4 w-4 rounded border-slate-300 text-emerald-600"
+              />
+            </label>
+            {segGeo && segQ && (
+              <label className="flex items-center justify-between gap-2 cursor-pointer select-none border-t border-slate-100 pt-2 text-xs text-slate-600">
+                <span>Questionnaires only inside assigned zones (+{ASSIGNED_ZONE_BUFFER_METERS} m)</span>
+                <input
+                  type="checkbox"
+                  checked={boundaryQsn}
+                  disabled={busy || isArchived}
+                  onChange={(e) => {
+                    const qsn = e.target.checked;
+                    void onSegmentsChange({
+                      boundaryAppliesTo: qsn ? 'both' : 'geospatial',
+                      questionnaireGeofence: qsn,
+                    });
+                  }}
+                  className="h-4 w-4 shrink-0 rounded border-slate-300 text-cyan-600"
+                />
+              </label>
+            )}
+        </div>
       </div>
 
-      <div className="mt-auto px-4 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onOpen}
-            disabled={isArchived || (!segGeo && !segQ) || busy}
-            className="text-xs font-bold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            Open <ChevronRight size={14} />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 px-4 py-3">
+        <button
+          onClick={onOpen}
+          disabled={isArchived || (!segGeo && !segQ) || busy}
+          className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Open <ChevronRight size={14} />
+        </button>
+        <div className="flex items-center gap-1">
           {isAdmin && (
             <button
               type="button"
               onClick={onPurgeDatabase}
               disabled={busy}
-              title="Delete full survey database for this project from server"
-              className="text-xs font-bold text-red-600 hover:text-white hover:bg-red-600 bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 transition-all shadow-sm"
+              aria-label="Delete database"
+              title="Delete database"
+              className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
             >
-              <Trash2 size={13} className="shrink-0" />
-              <span>Delete Database</span>
+              <Trash2 size={14} />
             </button>
           )}
-          <span className="text-[11px] font-medium text-slate-400">· MIS</span>
         </div>
       </div>
     </div>

@@ -165,4 +165,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_zone_values JSONB NOT NULL D
 ALTER TABLE users ADD COLUMN IF NOT EXISTS project_zone_assignments JSONB NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_zone_layer_id TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS project_zone_buffer_meters JSONB NOT NULL DEFAULT '{}'::jsonb;
+-- Project membership for team members and enumerators, and the 'team' role.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS project_ids JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('admin', 'team', 'enumerator'));
 ALTER TABLE users ADD COLUMN IF NOT EXISTS assigned_geospatial_project_ids JSONB NOT NULL DEFAULT '[]'::jsonb;

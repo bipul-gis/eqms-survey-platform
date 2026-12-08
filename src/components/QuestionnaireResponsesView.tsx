@@ -1,3 +1,4 @@
+import { isManagerRole } from '../lib/roles';
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, CircleMarker, Popup, GeoJSON, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -69,7 +70,7 @@ export const QuestionnaireResponsesView: React.FC<QuestionnaireResponsesViewProp
   onClose
 }) => {
   const { user, userProfile } = useAuth();
-  const isAdmin = userProfile?.role === 'admin' && userProfile?.status === 'approved';
+  const isAdmin = isManagerRole(userProfile?.role) && userProfile?.status === 'approved';
   /** Live questionnaire definition — columns in CSV preview/export follow this. */
   const [questionnaire, setQuestionnaire] = useState<Questionnaire>(initialQuestionnaire);
   const [responses, setResponses] = useState<QuestionnaireResponse[]>([]);
@@ -1053,7 +1054,7 @@ export const QuestionnaireResponsesView: React.FC<QuestionnaireResponsesViewProp
             </div>
 
             <div className="mb-4">
-              <label className="block text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
+              <label className="block text-[12px] font-semibold text-slate-600 uppercase tracking-wider mb-1.5">
                 Type <span className="text-rose-600 font-bold">DELETE</span> to
                 confirm
               </label>
@@ -1237,7 +1238,7 @@ const ResponsesMapPanel: React.FC<{
           <MapIcon size={14} className="text-blue-600 shrink-0" />
           <h3 className="font-semibold text-slate-800 text-xs">Geospatial preview</h3>
           {surveyLocations.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-700 bg-slate-100 border border-slate-300 rounded-full px-1.5 py-0.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-100 border border-slate-300 rounded-full px-1.5 py-0.5">
               <span
                 className="inline-block w-1.5 h-1.5 rounded-full"
                 style={{ backgroundColor: '#374151' }}
@@ -1246,7 +1247,7 @@ const ResponsesMapPanel: React.FC<{
               {surveyLocations.length}
             </span>
           )}
-          <span className="ml-auto inline-flex items-center gap-1 text-[10px] font-medium text-blue-600">
+          <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-blue-600">
             Show <ChevronDown size={12} />
           </span>
         </button>
@@ -1260,7 +1261,7 @@ const ResponsesMapPanel: React.FC<{
         <MapIcon size={14} className="text-blue-600 shrink-0" />
         <h3 className="font-semibold text-slate-800 text-xs">Geospatial preview</h3>
         {surveyLocations.length > 0 ? (
-          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-700 bg-slate-100 border border-slate-300 rounded-full px-1.5 py-0.5">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-100 border border-slate-300 rounded-full px-1.5 py-0.5">
             <span
               className="inline-block w-1.5 h-1.5 rounded-full"
               style={{ backgroundColor: '#374151' }}
@@ -1269,10 +1270,10 @@ const ResponsesMapPanel: React.FC<{
             {surveyLocations.length} GPS
           </span>
         ) : (
-          <span className="text-[10px] text-slate-500">No GPS points in these responses</span>
+          <span className="text-[11px] text-slate-500">No GPS points in these responses</span>
         )}
         {zoneBoundaries?.features?.length ? (
-          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-sky-700 bg-sky-50 border border-sky-200 rounded-full px-1.5 py-0.5">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 bg-sky-50 border border-sky-200 rounded-full px-1.5 py-0.5">
             <span
               className="inline-block w-1.5 h-1.5 rounded-full"
               style={{ backgroundColor: ZONE_BOUNDARY_STYLE.color }}
@@ -1284,7 +1285,7 @@ const ResponsesMapPanel: React.FC<{
         <button
           type="button"
           onClick={() => setVisible(false)}
-          className="ml-auto inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded px-1.5 py-1 transition-colors"
+          className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded px-1.5 py-1 transition-colors"
           title="Hide geospatial preview"
         >
           Hide <ChevronUp size={12} />
@@ -1360,7 +1361,7 @@ const ResponsesMapPanel: React.FC<{
                 }}
               >
                 <Popup>
-                  <div className="min-w-[200px] text-[11px]">
+                  <div className="min-w-[200px] text-[12px]">
                     <p className="font-semibold text-slate-900 text-sm mb-1">
                       {point.respondentName || 'Unknown enumerator'}
                     </p>
@@ -1434,10 +1435,10 @@ const EnumeratorBreakdownPanel: React.FC<{
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden xl:sticky xl:top-0 p-3 h-[250px] flex flex-col">
       <div className="flex items-center gap-1.5 mb-1.5 shrink-0">
         <Users size={14} className="text-slate-600 shrink-0" />
-        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
           Task assignments & responses
         </span>
-        <span className="ml-auto text-[10px] text-slate-400 tabular-nums text-right leading-tight">
+        <span className="ml-auto text-[11px] text-slate-400 tabular-nums text-right leading-tight">
           {assignedCount} assigned
           <br />
           {totalResponses} resp.
@@ -1445,10 +1446,10 @@ const EnumeratorBreakdownPanel: React.FC<{
       </div>
 
       {enumerators.length === 0 ? (
-        <p className="text-[10px] text-slate-400 italic px-1 py-2">{emptyHint}</p>
+        <p className="text-[11px] text-slate-400 italic px-1 py-2">{emptyHint}</p>
       ) : (
         <div className="qc-panel-scroll flex-1 min-h-0 overflow-y-auto rounded-lg border border-slate-100">
-          <table className="w-full text-[10px]">
+          <table className="w-full text-[11px]">
             <thead>
               <tr className="bg-slate-50 text-slate-500">
                 <th className="text-left px-1.5 py-1 font-semibold">Name</th>
@@ -1502,13 +1503,13 @@ const EnumeratorBreakdownPanel: React.FC<{
                     {e.name || <span className="text-slate-400 italic">Unknown</span>}
                   </td>
                   <td
-                    className="px-1 py-1 text-slate-600 truncate max-w-[7rem] text-[9px] leading-snug"
+                    className="px-1 py-1 text-slate-600 truncate max-w-[7rem] text-[11px] leading-snug"
                     title={e.areaLabels !== '—' ? e.areaLabels : undefined}
                   >
                     {e.areaLabels}
                   </td>
                   <td
-                    className="px-1 py-1 text-slate-600 truncate max-w-[7rem] text-[9px] leading-snug"
+                    className="px-1 py-1 text-slate-600 truncate max-w-[7rem] text-[11px] leading-snug"
                     title={e.questionnaireLabels !== '—' ? e.questionnaireLabels : undefined}
                   >
                     {e.questionnaireLabels}
@@ -1635,7 +1636,7 @@ const CsvPreview: React.FC<{
             <FileSpreadsheet size={15} className="text-emerald-600" />
             CSV export preview
           </h3>
-          <p className="text-[11px] text-slate-500 mt-0.5">
+          <p className="text-[12px] text-slate-500 mt-0.5">
             Exact layout of the downloaded file.{' '}
             <span className="font-bold text-slate-700">{tableRows.length}</span> response
             {tableRows.length === 1 ? '' : 's'}
@@ -1648,18 +1649,18 @@ const CsvPreview: React.FC<{
       </div>
 
       <div className="qc-panel-scroll h-[615px] overflow-auto border-b border-slate-100">
-        <table className="w-max min-w-full text-[11px] border-collapse">
+        <table className="w-max min-w-full text-[12px] border-collapse">
           <thead className="bg-slate-50 sticky top-0 z-40 shadow-[0_1px_0_0_rgba(15,23,42,0.08)]">
             <tr className={CSV_PREVIEW_ROW_H}>
               <th
                 scope="col"
-                className={`${CSV_PREVIEW_CELL} ${CSV_PREVIEW_STICKY_ACTIONS} text-[9px] font-bold text-slate-400 uppercase tracking-wider text-center bg-slate-50`}
+                className={`${CSV_PREVIEW_CELL} ${CSV_PREVIEW_STICKY_ACTIONS} text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center bg-slate-50`}
               >
                 Actions
               </th>
               <th
                 scope="col"
-                className={`${CSV_PREVIEW_CELL} ${CSV_PREVIEW_STICKY_NUM} text-[9px] font-bold text-slate-400 uppercase tracking-wider text-right bg-slate-50 cursor-pointer hover:bg-slate-100 select-none`}
+                className={`${CSV_PREVIEW_CELL} ${CSV_PREVIEW_STICKY_NUM} text-[11px] font-bold text-slate-400 uppercase tracking-wider text-right bg-slate-50 cursor-pointer hover:bg-slate-100 select-none`}
                 title="Reset sort — restore original row order"
                 onClick={() => setSort(null)}
               >
@@ -1682,7 +1683,7 @@ const CsvPreview: React.FC<{
                     aria-sort={
                       active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : undefined
                     }
-                    className={`${CSV_PREVIEW_CELL} text-[9px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-100 last:border-r-0 bg-slate-50 cursor-pointer hover:bg-slate-100 select-none text-left`}
+                    className={`${CSV_PREVIEW_CELL} text-[11px] font-bold text-slate-500 uppercase tracking-wider border-r border-slate-100 last:border-r-0 bg-slate-50 cursor-pointer hover:bg-slate-100 select-none text-left`}
                   >
                     <span className="inline-flex items-center gap-0.5 max-w-[12rem]">
                       <span className="truncate" title={h}>
@@ -1746,7 +1747,7 @@ const CsvPreview: React.FC<{
         </table>
       </div>
 
-      <div className="px-4 py-2 text-[11px] text-slate-500 border-t border-slate-200 bg-slate-50/40">
+      <div className="px-4 py-2 text-[12px] text-slate-500 border-t border-slate-200 bg-slate-50/40">
         View/Delete are the first columns (stay pinned on the left when you scroll horizontally). Use the
         scrollbars to move through all rows and columns.
       </div>
@@ -1801,7 +1802,7 @@ const ResponseDetailDialog: React.FC<{
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col">
         <header className="px-6 py-4 border-b border-slate-200 flex items-start justify-between bg-gradient-to-r from-blue-50 to-indigo-50 rounded-t-xl">
           <div className="min-w-0">
-            <div className="text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-1">
+            <div className="text-[11px] font-bold text-blue-700 uppercase tracking-wider mb-1">
               Response Detail
             </div>
             <h3 className="font-bold text-slate-900">
@@ -1939,7 +1940,7 @@ const ResponseDetailDialog: React.FC<{
                           </span>
                           {q.question || q.key || q.id}
                           {q.type === 'responseId' && (
-                            <span className="ml-1.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1 py-0.5">
+                            <span className="ml-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1 py-0.5">
                               Auto Serial
                             </span>
                           )}
@@ -1966,7 +1967,7 @@ const ResponseDetailDialog: React.FC<{
               <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                 Saved fields ({savedFields.length})
               </h4>
-              <p className="text-[11px] text-slate-500 mb-2">
+              <p className="text-[12px] text-slate-500 mb-2">
                 Values stored with this response that are not a current question.
               </p>
               <div className="border border-slate-200 rounded-lg overflow-hidden">
@@ -2026,7 +2027,7 @@ const MetaTile: React.FC<{
   value: string;
 }> = ({ icon, label, value }) => (
   <div className="border border-slate-200 rounded-lg px-3 py-2">
-    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+    <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
       {icon} {label}
     </div>
     <div className="text-sm font-medium text-slate-800 mt-0.5 break-words">

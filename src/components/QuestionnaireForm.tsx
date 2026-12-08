@@ -1500,16 +1500,16 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
             <h2 className="font-bold text-slate-900 truncate flex items-center gap-2">
               <span className="truncate">{getLocalizedText(questionnaire.title, surveyLanguage) || 'Untitled Questionnaire'}</span>
               {readOnly ? (
-                <span className="text-[9px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded shrink-0">
+                <span className="text-[11px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200 px-1.5 py-0.5 rounded shrink-0">
                   View only
                 </span>
               ) : isResumingDraft ? (
-                <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded shrink-0">
+                <span className="text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded shrink-0">
                   Resuming draft
                 </span>
               ) : null}
             </h2>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="text-[12px] text-slate-500 truncate">
               v{questionnaire.version || '1.0'} •{' '}
               {visibleQuestions.filter((q) => q.type !== 'section').length} visible question
               {visibleQuestions.filter((q) => q.type !== 'section').length === 1 ? '' : 's'}
@@ -1517,7 +1517,7 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-700 shadow-sm">
+          <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12px] font-medium text-slate-700 shadow-sm">
             <span className="uppercase tracking-wide text-slate-500">Lang</span>
             <select
               aria-label="Survey language"
@@ -1543,7 +1543,7 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
       {/* Progress bar */}
       {settings.showProgress !== false && (
         <div className="px-5 py-2 border-b border-slate-100 bg-white shrink-0">
-          <div className="flex justify-between text-[10px] font-semibold text-slate-500 mb-1">
+          <div className="flex justify-between text-[11px] font-semibold text-slate-500 mb-1">
             <span>Progress</span>
             <span>{progress}%</span>
           </div>
@@ -1558,7 +1558,7 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
 
       {/* Location strip (when captured up-front by geospatial flow) */}
       {currentLocation && (
-        <div className="px-5 py-2 bg-blue-50/60 border-b border-blue-100 text-[11px] text-slate-700 flex items-center gap-1.5 shrink-0">
+        <div className="px-5 py-2 bg-blue-50/60 border-b border-blue-100 text-[12px] text-slate-700 flex items-center gap-1.5 shrink-0">
           <MapPin size={12} />
           <span>
             {currentLocation.lat.toFixed(6)}, {currentLocation.lng.toFixed(6)}
@@ -1569,25 +1569,25 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
 
       {/* Linked Geospatial Feature banner */}
       {(linkedFeature || existingResponse?.linkedFeatureId) && (
-        <div className="px-5 py-2 bg-indigo-50/80 border-b border-indigo-100 text-[11px] text-indigo-900 flex items-center justify-between shrink-0">
+        <div className="px-5 py-2 bg-indigo-50/80 border-b border-indigo-100 text-[12px] text-indigo-900 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-1.5 truncate">
             <FileText size={12} className="text-indigo-600 shrink-0" />
             <span className="font-semibold">Linked Feature:</span>
-            <span className="font-mono text-[10px] text-indigo-700">
+            <span className="font-mono text-[11px] text-indigo-700">
               #{String(linkedFeature?.id || existingResponse?.linkedFeatureId).slice(0, 12)}
             </span>
             {linkedFeature?.attributes?.name && (
               <span className="text-indigo-800">· {linkedFeature.attributes.name}</span>
             )}
           </div>
-          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-indigo-100 text-indigo-700">
+          <span className="px-1.5 py-0.5 rounded text-[11px] font-bold uppercase bg-indigo-100 text-indigo-700">
             Geospatial Linked
           </span>
         </div>
       )}
 
       {geofenceActive && (
-        <div className="px-5 py-2 bg-sky-50/80 border-b border-sky-100 text-[11px] text-sky-900 flex items-start gap-1.5 shrink-0">
+        <div className="px-5 py-2 bg-sky-50/80 border-b border-sky-100 text-[12px] text-sky-900 flex items-start gap-1.5 shrink-0">
           <MapPin size={12} className="mt-0.5 shrink-0" />
           <span>
             Strict geofence: submit inside your assigned zone or within {geofenceBufferMeters} m
@@ -1656,7 +1656,7 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
               language={surveyLanguage}
             />
             {primaryAssignedSlum && (
-              <p className="text-[11px] text-slate-500 mt-2">
+              <p className="text-[12px] text-slate-500 mt-2">
                 Slum assignment:{' '}
                 <span className="font-medium text-slate-700">{primaryAssignedSlum.slumName}</span>
                 {wardValueFromSlumCsv(primaryAssignedSlum.wardName) && (
@@ -1673,7 +1673,7 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
               </p>
             )}
             {Object.keys(enumeratorErrors).length > 0 && (
-              <p className="text-[11px] text-red-600 mt-2 flex items-center gap-1">
+              <p className="text-[12px] text-red-600 mt-2 flex items-center gap-1">
                 <AlertCircle size={12} />
                 Some required enumerator info fields are missing.
               </p>
@@ -1696,12 +1696,12 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
           <section className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
             <div>
               <h3 className="text-sm font-bold text-indigo-950">Linked feature information</h3>
-              <p className="mt-0.5 text-[11px] text-indigo-700">Selected layer attributes are attached to this questionnaire response.</p>
+              <p className="mt-0.5 text-[12px] text-indigo-700">Selected layer attributes are attached to this questionnaire response.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {Object.entries(linkedFeatureAttributes).map(([field, value], index) => (
                 <div key={field} className="rounded-lg border border-indigo-100 bg-white px-3 py-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{index + 1}. {field}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{index + 1}. {field}</p>
                   <p className="mt-1 text-sm font-medium text-slate-900 break-words">{value == null || value === '' ? '—' : String(value)}</p>
                 </div>
               ))}
@@ -1768,7 +1768,7 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
                         language={surveyLanguage}
                       />
                       {locked && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-1.5 py-0.5 mt-1">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-1.5 py-0.5 mt-1">
                           {linkedQuestionLocked ? 'Auto-filled from map layer' : 'Auto-filled (locked by rule)'}
                         </span>
                       )}
@@ -1787,7 +1787,7 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
             {questionsUnlocked &&
               (conclusionBlocks.length > 0 || questionnaire.conclusion?.trim()) && (
                 <div className="rounded-lg border border-slate-200 bg-slate-50/80 px-4 py-3 space-y-2">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Conclusion
                   </div>
                   {conclusionBlocks.length > 0 ? (
@@ -1813,7 +1813,7 @@ export const QuestionnaireForm: React.FC<QuestionnaireFormProps> = ({
             )}
             {readOnly && submissionGps && (
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 text-sm">
-                <div className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1">
+                <div className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider mb-1">
                   Submission GPS
                 </div>
                 <div className="text-slate-800 font-mono text-xs">

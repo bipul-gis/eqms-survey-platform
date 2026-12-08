@@ -5,7 +5,8 @@ export interface DbUser {
   email: string;
   displayName: string;
   mobileNumber?: string;
-  role: 'admin' | 'enumerator';
+  role: 'admin' | 'team' | 'enumerator';
+  projectIds: string[];
   status: 'pending' | 'approved' | 'rejected';
   landmarkIconScale?: number;
   assignedWardName?: string | null;
@@ -78,6 +79,7 @@ function rowToUser(row: Record<string, unknown>): DbUser {
     mobileNumber: (row.mobile_number as string) || undefined,
     role: row.role as DbUser['role'],
     status: row.status as DbUser['status'],
+    projectIds: asStringArray(row.project_ids),
     landmarkIconScale: row.landmark_icon_scale as number | undefined,
     assignedWardName: row.assigned_ward_name as string | null | undefined,
     assignedWardNames: asStringArray(row.assigned_ward_names),
@@ -103,6 +105,7 @@ export function userToProfile(user: DbUser) {
     mobileNumber: user.mobileNumber,
     role: user.role,
     status: user.status,
+    projectIds: user.projectIds,
     landmarkIconScale: user.landmarkIconScale,
     assignedWardName: user.assignedWardName,
     assignedWardNames: user.assignedWardNames,
@@ -149,17 +152,18 @@ export async function createUser(input: {
   email: string;
   displayName: string;
   mobileNumber?: string;
-  role: 'admin' | 'enumerator';
+  role: 'admin' | 'team' | 'enumerator';
   status: 'pending' | 'approved' | 'rejected';
+  projectIds?: string[];
 }): Promise<DbUser> {
   const email = input.email.trim().toLowerCase();
   const role = isWhitelistedAdmin(email) ? 'admin' : input.role;
   const status = isWhitelistedAdmin(email) ? 'approved' : input.status;
   const { rows } = await pool.query(
-    `INSERT INTO users (id, email, display_name, mobile_number, role, status)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO users (id, email, display_name, mobile_number, role, status, project_ids)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING *`,
-    [input.id, email, input.displayName, input.mobileNumber ?? null, role, status]
+    [input.id, email, input.displayName, input.mobileNumber ?? null, role, status, JSON.stringify(input.projectIds || [])]
   );
   return rowToUser(rows[0]);
 }
@@ -199,7 +203,7 @@ export async function updateUser(id: string, patch: Partial<DbUser>): Promise<Db
       assigned_zone_values = $14, project_zone_assignments = $15,
       assigned_zone_layer_id = $16,
       assigned_geospatial_project_ids = $17,
-      project_zone_buffer_meters = $18, updated_at = NOW()
+      project_zone_buffer_meters = $18, project_ids = $19, updated_at = NOW()
      WHERE id = $1 RETURNING *`,
     [
       id,
@@ -220,6 +224,7 @@ export async function updateUser(id: string, patch: Partial<DbUser>): Promise<Db
       merged.assignedZoneLayerId ?? null,
       JSON.stringify(merged.assignedGeospatialProjectIds || []),
       JSON.stringify(merged.projectZoneBufferMeters || {}),
+      JSON.stringify(merged.projectIds || []),
     ]
   );
   return rows[0] ? rowToUser(rows[0]) : null;

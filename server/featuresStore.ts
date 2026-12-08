@@ -51,7 +51,7 @@ function extractFeatureIndexFields(payload: Record<string, unknown>) {
 }
 
 export async function listFeatures(filters: {
-  role: 'admin' | 'enumerator';
+  role: 'admin' | 'team' | 'enumerator';
   projectId?: string;
   userUid?: string;
   userEmail?: string;

@@ -105,6 +105,42 @@ function isNetworkFailure(error: unknown): boolean {
   );
 }
 
+function isNativeApp(): boolean {
+  const cap = (
+    window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }
+  ).Capacitor;
+  return Boolean(cap?.isNativePlatform?.());
+}
+
+async function nativeRequest(url: string, init: RequestInit, headers: Headers): Promise<Response> {
+  const { CapacitorHttp } = await import('@capacitor/core');
+  const headerMap: Record<string, string> = {};
+  headers.forEach((value, key) => {
+    headerMap[key] = value;
+  });
+  let data: unknown;
+  if (typeof init.body === 'string' && init.body) {
+    try {
+      data = JSON.parse(init.body);
+    } catch {
+      data = init.body;
+    }
+  }
+  const result = await CapacitorHttp.request({
+    url,
+    method: (init.method || 'GET').toUpperCase(),
+    headers: headerMap,
+    data,
+  });
+  const body =
+    result.data == null ? '' : typeof result.data === 'string' ? result.data : JSON.stringify(result.data);
+  const responseHeaders = new Headers();
+  Object.entries(result.headers || {}).forEach(([key, value]) => {
+    responseHeaders.set(key, Array.isArray(value) ? value.join(', ') : String(value));
+  });
+  return new Response(body, { status: result.status || 0, headers: responseHeaders });
+}
+
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getStoredSessionToken();
   const headers = new Headers(init.headers);
@@ -112,8 +148,12 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
   if (token) headers.set('Authorization', `Bearer ${token}`);
+  const url = `${getApiBase()}${path}`;
   let res: Response;
-  const request = () => fetch(`${getApiBase()}${path}`, { ...init, headers, cache: 'no-store' });
+  const request = () =>
+    isNativeApp()
+      ? nativeRequest(url, init, headers)
+      : fetch(url, { ...init, headers, cache: 'no-store' });
   try {
     try {
       res = await request();
@@ -269,8 +309,15 @@ export const geosurveyApi = {
     password: string;
     displayName: string;
     mobileNumber?: string;
+    projectId?: string;
   }) =>
     apiFetch<{ profile: import('../types').UserProfile }>('/api/users/enumerator', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  createTeamMember: (body: { email: string; password: string; displayName: string }) =>
+    apiFetch<{ profile: import('../types').UserProfile }>('/api/users/team', {
       method: 'POST',
       body: JSON.stringify(body),
     }),

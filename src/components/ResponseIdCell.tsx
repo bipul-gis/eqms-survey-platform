@@ -70,7 +70,7 @@ export const ResponseIdCell: React.FC<ResponseIdCellProps> = ({
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <code
-            className="font-mono text-[11px] text-slate-700 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 whitespace-nowrap inline-block"
+            className="font-mono text-[12px] text-slate-700 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 whitespace-nowrap inline-block"
             title={id}
           >
             {id}
@@ -78,7 +78,7 @@ export const ResponseIdCell: React.FC<ResponseIdCellProps> = ({
         </div>
       ) : (
         <code
-          className="font-mono text-[11px] text-slate-700 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 whitespace-nowrap"
+          className="font-mono text-[12px] text-slate-700 bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 whitespace-nowrap"
           title={id}
         >
           {id}

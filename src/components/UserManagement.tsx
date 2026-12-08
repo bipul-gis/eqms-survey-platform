@@ -1,3 +1,4 @@
+import { useAuth } from './AuthProvider';
 import React, { useMemo, useState, useEffect } from 'react';
 import {
   UserPlus,
@@ -57,7 +58,7 @@ const EnumeratorUidLines: React.FC<{ uids: string[] }> = ({ uids }) => {
   const list = uids.filter(Boolean);
   if (list.length === 0) return null;
   return (
-    <div className="text-[9px] text-gray-400 font-mono leading-snug space-y-0.5 mt-0.5">
+    <div className="text-[11px] text-gray-400 font-mono leading-snug space-y-0.5 mt-0.5">
       {list.map((id, i) => (
         <p key={id} className="truncate" title={id}>
           {list.length > 1 ? `UID ${i + 1}: ` : 'UID: '}
@@ -237,15 +238,14 @@ const EnumeratorProjectTaskRow: React.FC<{
     <div className="bg-gray-50 border border-gray-100 rounded-xl p-3 space-y-3">
       <div className="min-w-0">
         <p className="text-xs font-semibold text-gray-800 truncate">{entry.displayName}</p>
-        <p className="text-[10px] text-gray-500 truncate">{entry.email}</p>
-        <p className="text-[10px] text-gray-500 truncate">
+        <p className="text-[11px] text-gray-500 truncate">{entry.email}</p>
+        <p className="text-[11px] text-gray-500 truncate">
           {entry.mobileNumber || 'No mobile number'}
         </p>
-        <EnumeratorUidLines uids={entry.uids} />
         <div className="flex flex-wrap gap-1.5 mt-2">
           {enableGeospatial && (
             <span
-              className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+              className={`text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
                 geospatialOn
                   ? 'bg-blue-50 text-blue-700 border-blue-200'
                   : 'bg-white text-gray-400 border-gray-200'
@@ -256,7 +256,7 @@ const EnumeratorProjectTaskRow: React.FC<{
           )}
           {enableQuestionnaire && (
             <span
-              className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
+              className={`text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
                 questionnaireOn
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                   : 'bg-white text-gray-400 border-gray-200'
@@ -273,7 +273,7 @@ const EnumeratorProjectTaskRow: React.FC<{
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <MapPin size={13} className="text-sky-600 shrink-0" />
-              <label className="text-[10px] font-bold text-sky-700 uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-sky-700 uppercase tracking-wider">
                 Boundary assignment{zoneFieldLabel ? ` · ${zoneFieldLabel}` : ''}
               </label>
             </div>
@@ -281,12 +281,12 @@ const EnumeratorProjectTaskRow: React.FC<{
               type="button"
               disabled={saving || zoneValues.length === 0}
               onClick={() => setZoneValues([])}
-              className="text-[10px] font-semibold text-gray-500 hover:text-gray-800 disabled:opacity-40"
+              className="text-[11px] font-semibold text-gray-500 hover:text-gray-800 disabled:opacity-40"
             >
               Clear boundaries
             </button>
           </div>
-          <p className="text-[10px] text-gray-500 leading-relaxed">
+          <p className="text-[11px] text-gray-500 leading-relaxed">
             Each boundary value can be assigned to only one enumerator. Values already taken by
             someone else are locked until cleared from their assignment.
           </p>
@@ -319,12 +319,12 @@ const EnumeratorProjectTaskRow: React.FC<{
                       {v}
                     </span>
                     {locked && (
-                      <span className="block text-[9px] text-rose-600 mt-0.5 truncate">
+                      <span className="block text-[11px] text-rose-600 mt-0.5 truncate">
                         Taken by {held!.displayName}
                       </span>
                     )}
                     {held && mine && (
-                      <span className="block text-[9px] text-amber-600 mt-0.5 truncate">
+                      <span className="block text-[11px] text-amber-600 mt-0.5 truncate">
                         Also held by {held.displayName} — untick here or there
                       </span>
                     )}
@@ -333,12 +333,12 @@ const EnumeratorProjectTaskRow: React.FC<{
               );
             })}
           </div>
-          <p className="text-[10px] text-gray-500">
+          <p className="text-[11px] text-gray-500">
             {zoneValues.length === 0
               ? 'No boundaries assigned.'
               : `${zoneValues.length} boundary zone(s) assigned.`}
           </p>
-          <label className="flex items-center justify-between gap-3 rounded-lg border border-sky-100 bg-sky-50/60 px-2.5 py-2 text-[10px] font-semibold text-sky-900">
+          <label className="flex items-center justify-between gap-3 rounded-lg border border-sky-100 bg-sky-50/60 px-2.5 py-2 text-[11px] font-semibold text-sky-900">
             <span>GPS submit buffer (meters)</span>
             <input
               aria-label={`GPS submit buffer for ${entry.displayName}`}
@@ -359,11 +359,11 @@ const EnumeratorProjectTaskRow: React.FC<{
         <div className="space-y-2 pt-2 border-t border-gray-200">
           <div className="flex items-center gap-1.5 min-w-0">
             <MapPin size={13} className="text-amber-600 shrink-0" />
-            <label className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
+            <label className="text-[11px] font-bold text-amber-700 uppercase tracking-wider">
               Geospatial survey
             </label>
           </div>
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 leading-relaxed">
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900 leading-relaxed">
             Import a polygon boundary from <strong>Manage uploaded layers</strong>, then mark it for assignment.
             Then assign enumerators by any attribute field from that shapefile.
           </div>
@@ -375,7 +375,7 @@ const EnumeratorProjectTaskRow: React.FC<{
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <ClipboardList size={13} className="text-emerald-600 shrink-0" />
-              <label className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
                 Questionnaire survey
               </label>
             </div>
@@ -384,7 +384,7 @@ const EnumeratorProjectTaskRow: React.FC<{
                 type="button"
                 disabled={saving || questionnaires.length === 0 || allQuestionnairesOn}
                 onClick={() => setFullQuestionnaire(true)}
-                className="text-[10px] font-semibold text-emerald-700 hover:text-emerald-900 disabled:opacity-40"
+                className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 disabled:opacity-40"
               >
                 Assign full
               </button>
@@ -392,13 +392,13 @@ const EnumeratorProjectTaskRow: React.FC<{
                 type="button"
                 disabled={saving || questionnaireIds.length === 0}
                 onClick={() => setFullQuestionnaire(false)}
-                className="text-[10px] font-semibold text-gray-500 hover:text-gray-800 disabled:opacity-40"
+                className="text-[11px] font-semibold text-gray-500 hover:text-gray-800 disabled:opacity-40"
               >
                 Clear
               </button>
             </div>
           </div>
-          <p className="text-[10px] text-gray-500 leading-relaxed">
+          <p className="text-[11px] text-gray-500 leading-relaxed">
             Assign the full questionnaire survey for this project (all forms below), or pick
             individual forms.
           </p>
@@ -425,7 +425,7 @@ const EnumeratorProjectTaskRow: React.FC<{
 
           <div className="max-h-40 overflow-y-auto border border-gray-200 rounded-lg p-2 space-y-1.5 bg-white">
             {questionnaires.length === 0 ? (
-              <p className="text-[11px] text-gray-400 italic">No questionnaires in this project.</p>
+              <p className="text-[12px] text-gray-400 italic">No questionnaires in this project.</p>
             ) : (
               questionnaires.map((q) => {
                 const checked = questionnaireIds.includes(q.id);
@@ -450,13 +450,13 @@ const EnumeratorProjectTaskRow: React.FC<{
                           {q.title || '(untitled)'}
                         </span>
                         {inactive && (
-                          <span className="text-[9px] uppercase tracking-wider font-bold bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded">
+                          <span className="text-[11px] uppercase tracking-wider font-bold bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded">
                             Draft
                           </span>
                         )}
                       </span>
                       {q.version && (
-                        <span className="block text-[10px] text-gray-400 mt-0.5">v{q.version}</span>
+                        <span className="block text-[11px] text-gray-400 mt-0.5">v{q.version}</span>
                       )}
                     </span>
                   </label>
@@ -483,7 +483,7 @@ const EnumeratorProjectTaskRow: React.FC<{
 
 export type UserManagementTab = 'pending' | 'boundary' | 'geospatial' | 'questionnaire' | 'create';
 
-const USER_MGMT_CACHE_PREFIX = 'eqms_user_mgmt_cache_v2';
+const USER_MGMT_CACHE_PREFIX = 'eqms_user_mgmt_cache_v3';
 
 interface CachedUserMgmtState {
   activeEnumerators: EnumeratorEntry[];
@@ -496,7 +496,7 @@ const getUserMgmtCacheKey = (projectId?: string | null) => `${USER_MGMT_CACHE_PR
 
 const readCachedUserMgmt = (projectId?: string | null): CachedUserMgmtState | null => {
   try {
-    const raw = localStorage.getItem(getUserMgmtCacheKey(projectId)) || localStorage.getItem(`${USER_MGMT_CACHE_PREFIX}_global`);
+    const raw = localStorage.getItem(getUserMgmtCacheKey(projectId));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && Array.isArray(parsed.activeEnumerators) && Array.isArray(parsed.deactivatedEnumerators)) {
@@ -509,7 +509,6 @@ const readCachedUserMgmt = (projectId?: string | null): CachedUserMgmtState | nu
 const writeCachedUserMgmt = (projectId: string | null | undefined, data: CachedUserMgmtState) => {
   try {
     localStorage.setItem(getUserMgmtCacheKey(projectId), JSON.stringify(data));
-    localStorage.setItem(`${USER_MGMT_CACHE_PREFIX}_global`, JSON.stringify(data));
   } catch {}
 };
 
@@ -526,6 +525,8 @@ export const UserManagement: React.FC<{
   onClose: () => void;
 }> = ({ project, initialTab = 'pending', onClose }) => {
   const initialCache = useMemo(() => readCachedUserMgmt(project?.id), [project?.id]);
+  const { userProfile } = useAuth();
+  const isFullAdmin = userProfile?.role === 'admin';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -717,6 +718,13 @@ export const UserManagement: React.FC<{
       ]);
       const allUsers = allUsersResult
         .filter((data) => !data.role || data.role === 'enumerator')
+        // Only this project's enumerators. Sign-ups that belong nowhere yet stay visible for approval.
+        .filter(
+          (data) =>
+            !project?.id ||
+            (data.memberProjectIds || []).includes(project.id) ||
+            (data.status === 'pending' && !(data.memberProjectIds || []).length)
+        )
         .map((data) => ({
           ...data,
           role: data.role || 'enumerator',
@@ -899,7 +907,7 @@ export const UserManagement: React.FC<{
 
   const handleApproveUser = async (userId: string) => {
     try {
-      await geosurveyApi.updateUser(userId, { status: 'approved' });
+      await geosurveyApi.updateUser(userId, { status: 'approved', ...(project?.id ? { projectIds: [project.id] } : {}) });
       await refreshAll();
     } catch (error) {
       console.error('Error approving user:', error);
@@ -1158,7 +1166,8 @@ export const UserManagement: React.FC<{
         email,
         password,
         displayName: name,
-        mobileNumber
+        mobileNumber,
+        projectId: project?.id
       });
       await refreshAll();
       setSuccess(true);
@@ -1175,110 +1184,58 @@ export const UserManagement: React.FC<{
   };
 
   return (
-    <div className="flex flex-col h-full bg-white shadow-2xl border-r border-gray-200 w-full sm:w-[440px] md:w-[500px] lg:w-[540px]">
-      <div className="border-b border-gray-100 bg-gray-50/50 pt-[calc(env(safe-area-inset-top,0px)+1rem)] px-4 pb-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-semibold text-gray-800 flex items-center gap-2">
-            <UserPlus size={20} className="text-blue-600" />
-            User Management
-          </h2>
-          <button onClick={onClose} className="p-1 hover:bg-gray-200 rounded-full transition-colors">
-            <X size={20} className="text-gray-500" />
-          </button>
-        </div>
-        {project && (
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-gray-500">
-            <Folder size={12} className="text-blue-500 shrink-0" />
-            <span className="truncate" title={project.name}>
-              {project.name}
-            </span>
-            {project.code && <span className="text-gray-400">· {project.code}</span>}
+    <div className="flex h-full w-screen flex-col bg-slate-50">
+      <div className="border-b border-slate-200 bg-white pt-[env(safe-area-inset-top,0px)]">
+        <div className="mx-auto w-full max-w-3xl px-4">
+          <div className="flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-slate-900">Enumerators</h2>
+              <p className="truncate text-xs text-slate-500" title={project?.name}>
+                {project ? project.name : 'All projects'}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('create')}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                <UserPlus size={16} /> Add<span className="hidden sm:inline">enumerator</span>
+              </button>
+              <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+                <X size={20} />
+              </button>
+            </div>
           </div>
-        )}
-      </div>
-
-      {/* Tabs */}
-      <div className="flex border-b border-gray-100 overflow-x-auto">
-        <button
-          type="button"
-          onClick={() => setActiveTab('pending')}
-          className={`shrink-0 py-2.5 px-3 text-[11px] font-medium transition-colors flex items-center justify-center gap-1.5 ${
-            activeTab === 'pending' ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          Manage
-          {pendingUsers.length > 0 && (
-            <span className="min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold leading-none flex items-center justify-center">
-              {pendingUsers.length}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('boundary')}
-          disabled={!segmentGeo}
-          className={`shrink-0 py-2.5 px-3 text-[11px] font-medium transition-colors flex items-center justify-center gap-1 ${
-            activeTab === 'boundary'
-              ? 'bg-cyan-50 text-cyan-700 border-b-2 border-cyan-600'
-              : 'text-gray-500 hover:text-gray-700 disabled:opacity-40'
-          }`}
-          title="Assign SHP zone boundaries to enumerators"
-        >
-          <MapPin size={13} className="shrink-0 hidden sm:block" />
-          Boundary
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('geospatial')}
-          disabled={!segmentGeo}
-          className={`shrink-0 py-2.5 px-3 text-[11px] font-medium transition-colors flex items-center justify-center gap-1 ${
-            activeTab === 'geospatial'
-              ? 'bg-sky-50 text-sky-700 border-b-2 border-sky-600'
-              : 'text-gray-500 hover:text-gray-700 disabled:opacity-40'
-          }`}
-          title="Enable/disable Geospatial Survey per enumerator"
-        >
-          Geo survey
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('questionnaire')}
-          disabled={!segmentQ}
-          className={`shrink-0 py-2.5 px-3 text-[11px] font-medium transition-colors flex items-center justify-center gap-1 ${
-            activeTab === 'questionnaire'
-              ? 'bg-emerald-50 text-emerald-700 border-b-2 border-emerald-600'
-              : 'text-gray-500 hover:text-gray-700 disabled:opacity-40'
-          }`}
-          title="Assign project questionnaires"
-        >
-          <ClipboardList size={13} className="shrink-0 hidden sm:block" />
-          Qsn assign
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('create')}
-          className={`shrink-0 py-2.5 px-3 text-[11px] font-medium transition-colors ${
-            activeTab === 'create' ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          Create
-        </button>
-      </div>
-
-      <div className="p-6 space-y-6 flex-1 overflow-y-auto">
-        {activeTab !== 'create' && (
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-gray-500 font-medium">Total Enumerators</span>
-            <span className="text-blue-700 font-bold">{totalEnumeratorsCount}</span>
-          </div>
-          <div className="text-[11px] text-gray-500">
-            Pending approval: {pendingUsers.length} • Active: {activeEnumeratorsCount} • Deactivated:{' '}
-            {deactivatedEnumeratorsCount}
+          <div className="flex gap-1 overflow-x-auto">
+            {([
+              { tab: 'pending', label: 'People', enabled: true },
+              { tab: 'boundary', label: 'Work areas', enabled: segmentGeo },
+              { tab: 'geospatial', label: 'Map access', enabled: segmentGeo },
+              { tab: 'questionnaire', label: 'Questionnaires', enabled: segmentQ },
+            ] as const)
+              .filter((item) => item.enabled)
+              .map((item) => (
+                <button
+                  key={item.tab}
+                  type="button"
+                  onClick={() => setActiveTab(item.tab)}
+                  className={`flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-semibold ${
+                    activeTab === item.tab ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {item.label}
+                  {item.tab === 'pending' && pendingUsers.length > 0 && (
+                    <span className="rounded-full bg-amber-500 px-1.5 text-[11px] font-bold text-white">{pendingUsers.length}</span>
+                  )}
+                </button>
+              ))}
           </div>
         </div>
-        )}
+      </div>
 
+      <div className="flex-1 overflow-y-auto">
+      <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
         {activeTab === 'pending' && (
           <>
         {error && (
@@ -1295,12 +1252,13 @@ export const UserManagement: React.FC<{
             type="search"
             value={manageTabSearch}
             onChange={(e) => setManageTabSearch(e.target.value)}
-            placeholder="Search users (name, email, mobile, UID)…"
+            placeholder="Search by name, email or mobile…"
             className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
             aria-label="Search enumerators"
           />
         </div>
 
+        {pendingUsers.length > 0 && (
         <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-4">
           <h3 className="text-sm font-bold text-amber-900 mb-3 flex items-center justify-between">
             <span>
@@ -1360,7 +1318,9 @@ export const UserManagement: React.FC<{
           )}
         </div>
 
-        <div className="bg-gray-50 border border-gray-100 rounded-xl p-4">
+        )}
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
           <h3 className="text-xs font-bold text-gray-700 mb-3 flex items-center justify-between">
             <span>
               Active Enumerators ({initialLoading && activeEnumerators.length === 0 ? '…' : filteredActiveForManage.length}
@@ -1370,41 +1330,40 @@ export const UserManagement: React.FC<{
           </h3>
 
           {initialLoading && activeEnumerators.length === 0 ? (
-            <div className="flex items-center gap-2 py-2 text-[11px] text-gray-400">
+            <div className="flex items-center gap-2 py-2 text-[12px] text-gray-400">
               <Loader2 size={13} className="animate-spin text-blue-500 shrink-0" />
               <span>Loading active enumerators…</span>
             </div>
           ) : activeEnumerators.length === 0 ? (
-            <p className="text-[11px] text-gray-400">No approved enumerators yet.</p>
+            <p className="text-[12px] text-gray-400">No approved enumerators yet.</p>
           ) : filteredActiveForManage.length === 0 ? (
-            <p className="text-[11px] text-gray-500">No users match your search.</p>
+            <p className="text-[12px] text-gray-500">No users match your search.</p>
           ) : (
-            <div className="max-h-72 overflow-y-auto overscroll-contain space-y-2 pr-1">
+            <div className="divide-y divide-slate-100">
               {filteredActiveForManage.map((u) => (
-                <div key={u.email} className="flex items-start justify-between gap-3">
+                <div key={u.email} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-gray-700 truncate">
+                    <p className="text-sm font-semibold text-slate-800 truncate">
                       {u.displayName}
                     </p>
-                    <p className="text-[10px] text-gray-500 truncate">{u.email}</p>
-                    <p className="text-[10px] text-gray-500 truncate">{u.mobileNumber || 'No mobile number'}</p>
+                    <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                    <p className="text-xs text-slate-500 truncate">{u.mobileNumber || 'No mobile number'}</p>
                     {revealedPassword?.email === u.email && (
-                      <div className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-[10px] text-amber-900 break-all">
+                      <div className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-900 break-all">
                         <span>New password: <code className="font-bold">{revealedPassword.password}</code></span>
                         <button type="button" className="ml-2 font-semibold underline" onClick={() => setRevealedPassword(null)}>Hide</button>
                       </div>
                     )}
-                    <EnumeratorUidLines uids={u.uids} />
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 max-w-[9rem]">
+                  <div className={isFullAdmin ? "flex shrink-0 flex-wrap items-center gap-2" : "hidden"}>
                     <button
                       type="button"
                       onClick={() => void resetAndRevealEnumeratorPassword(u)}
                       disabled={enumActionLoadingEmail === u.email}
-                      className="text-[10px] px-2 py-1 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors border border-amber-200 disabled:opacity-50 inline-flex items-center gap-1"
+                      className="text-[11px] px-2 py-1 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors border border-amber-200 disabled:opacity-50 inline-flex items-center gap-1"
                       title="Reset and reveal a new password"
                     >
-                      <Eye size={12} /> Reset &amp; view
+                      <Eye size={12} /> Reset password
                     </button>
                     <button
                       onClick={() => {
@@ -1413,7 +1372,7 @@ export const UserManagement: React.FC<{
                         void setEnumeratorStatusByEntry(u, 'rejected');
                       }}
                       disabled={enumActionLoadingEmail === u.email}
-                      className="text-[10px] px-2 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 transition-colors border border-red-100 disabled:opacity-50"
+                      className="text-[11px] px-2 py-1 rounded-lg text-slate-700 hover:bg-slate-100 transition-colors border border-slate-200 disabled:opacity-50"
                       title="Deactivate enumerator"
                     >
                       Deactivate
@@ -1427,7 +1386,7 @@ export const UserManagement: React.FC<{
                         void permanentlyDeleteEnumerator(u);
                       }}
                       disabled={enumActionLoadingEmail === u.email}
-                      className="text-[10px] px-2 py-1 rounded-lg bg-red-100 text-red-800 hover:bg-red-200 transition-colors border border-red-200 disabled:opacity-50"
+                      className="text-[11px] px-2 py-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors border border-transparent disabled:opacity-50"
                       title="Delete enumerator record permanently"
                     >
                       Delete
@@ -1439,7 +1398,8 @@ export const UserManagement: React.FC<{
           )}
         </div>
 
-        <div className="bg-white border border-gray-100 rounded-xl p-4">
+        {deactivatedEnumerators.length > 0 && (
+        <div className="bg-white border border-slate-200 rounded-xl p-4">
           <h3 className="text-xs font-bold text-gray-700 mb-3 flex items-center justify-between">
             <span>
               Deactivated Enumerators ({initialLoading && deactivatedEnumerators.length === 0 ? '…' : filteredDeactivatedForManage.length}
@@ -1449,41 +1409,40 @@ export const UserManagement: React.FC<{
           </h3>
 
           {initialLoading && deactivatedEnumerators.length === 0 ? (
-            <div className="flex items-center gap-2 py-2 text-[11px] text-gray-400">
+            <div className="flex items-center gap-2 py-2 text-[12px] text-gray-400">
               <Loader2 size={13} className="animate-spin text-gray-400 shrink-0" />
               <span>Loading deactivated enumerators…</span>
             </div>
           ) : deactivatedEnumerators.length === 0 ? (
-            <p className="text-[11px] text-gray-400">No deactivated enumerators yet.</p>
+            <p className="text-[12px] text-gray-400">No deactivated enumerators yet.</p>
           ) : filteredDeactivatedForManage.length === 0 ? (
-            <p className="text-[11px] text-gray-500">No users match your search.</p>
+            <p className="text-[12px] text-gray-500">No users match your search.</p>
           ) : (
-            <div className="max-h-72 overflow-y-auto overscroll-contain space-y-2 pr-1">
+            <div className="divide-y divide-slate-100">
               {filteredDeactivatedForManage.map((u) => (
-                <div key={u.email} className="flex items-start justify-between gap-3">
+                <div key={u.email} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold text-gray-700 truncate">
+                    <p className="text-sm font-semibold text-slate-800 truncate">
                       {u.displayName}
                     </p>
-                    <p className="text-[10px] text-gray-500 truncate">{u.email}</p>
-                    <p className="text-[10px] text-gray-500 truncate">{u.mobileNumber || 'No mobile number'}</p>
+                    <p className="text-xs text-slate-500 truncate">{u.email}</p>
+                    <p className="text-xs text-slate-500 truncate">{u.mobileNumber || 'No mobile number'}</p>
                     {revealedPassword?.email === u.email && (
-                      <div className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-[10px] text-amber-900 break-all">
+                      <div className="mt-1 rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-900 break-all">
                         <span>New password: <code className="font-bold">{revealedPassword.password}</code></span>
                         <button type="button" className="ml-2 font-semibold underline" onClick={() => setRevealedPassword(null)}>Hide</button>
                       </div>
                     )}
-                    <EnumeratorUidLines uids={u.uids} />
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 max-w-[9rem]">
+                  <div className={isFullAdmin ? "flex shrink-0 flex-wrap items-center gap-2" : "hidden"}>
                     <button
                       type="button"
                       onClick={() => void resetAndRevealEnumeratorPassword(u)}
                       disabled={enumActionLoadingEmail === u.email}
-                      className="text-[10px] px-2 py-1 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors border border-amber-200 disabled:opacity-50 inline-flex items-center gap-1"
+                      className="text-[11px] px-2 py-1 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 transition-colors border border-amber-200 disabled:opacity-50 inline-flex items-center gap-1"
                       title="Reset and reveal a new password"
                     >
-                      <Eye size={12} /> Reset &amp; view
+                      <Eye size={12} /> Reset password
                     </button>
                     <button
                       onClick={() => {
@@ -1492,7 +1451,7 @@ export const UserManagement: React.FC<{
                         void setEnumeratorStatusByEntry(u, 'approved');
                       }}
                       disabled={enumActionLoadingEmail === u.email}
-                      className="text-[10px] px-2 py-1 rounded-lg bg-green-50 text-green-700 hover:bg-green-100 transition-colors border border-green-100 disabled:opacity-50"
+                      className="text-[11px] px-2 py-1 rounded-lg bg-green-50 text-green-700 hover:bg-green-100 transition-colors border border-green-100 disabled:opacity-50"
                       title="Activate enumerator"
                     >
                       Activate
@@ -1506,7 +1465,7 @@ export const UserManagement: React.FC<{
                         void permanentlyDeleteEnumerator(u);
                       }}
                       disabled={enumActionLoadingEmail === u.email}
-                      className="text-[10px] px-2 py-1 rounded-lg bg-red-100 text-red-800 hover:bg-red-200 transition-colors border border-red-200 disabled:opacity-50"
+                      className="text-[11px] px-2 py-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors border border-transparent disabled:opacity-50"
                       title="Delete enumerator record permanently"
                     >
                       Delete
@@ -1517,6 +1476,7 @@ export const UserManagement: React.FC<{
             </div>
           )}
         </div>
+        )}
           </>
         )}
 
@@ -1525,51 +1485,13 @@ export const UserManagement: React.FC<{
             {error && (
               <div className="bg-red-50 text-red-600 p-3 rounded-xl text-xs border border-red-100">{error}</div>
             )}
-            {project && (
-              <div className="bg-blue-50/60 border border-blue-100 rounded-xl px-3 py-2 flex items-start gap-2">
-                <Folder size={14} className="text-blue-600 mt-0.5 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-semibold text-blue-900 truncate">
-                    {project.name}
-                  </p>
-                  {project.code && (
-                    <p className="text-[10px] text-blue-700">Project code · {project.code}</p>
-                  )}
-                  <div className="flex flex-wrap gap-1.5 mt-1.5">
-                    {activeTab === 'boundary' && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 border border-cyan-200">
-                        Boundary assignment
-                      </span>
-                    )}
-                    {activeTab === 'geospatial' && segmentGeo && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-200">
-                        Geospatial survey task
-                      </span>
-                    )}
-                    {activeTab === 'questionnaire' && segmentQ && (
-                      <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
-                        Questionnaire assignment
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
             <div>
-              <h3 className="text-sm font-bold text-gray-800">
+              <p className="text-sm text-slate-500">
                 {activeTab === 'boundary'
-                  ? 'Boundary Assignment'
+                  ? 'Give each enumerator an area. One area can belong to only one person.'
                   : activeTab === 'geospatial'
-                    ? 'Geospatial Survey Task'
-                    : 'Questionnaire Assignment'}
-              </h3>
-              <p className="text-[11px] text-gray-500 mt-1 leading-relaxed">
-                {activeTab === 'boundary'
-                  ? 'Assign SHP zone boundaries to enumerators. Each boundary value can only be assigned to one enumerator at a time.'
-                  : activeTab === 'geospatial'
-                    ? 'Enable or disable the Geospatial Survey task per enumerator. The survey module is coming later; this only controls whether the enumerator sees the geospatial workspace.'
-                    : 'Assign published questionnaire forms to enumerators. Boundary and geospatial assignments are preserved separately.'}
+                    ? 'Choose who can open the map.'
+                    : 'Choose which questionnaires each enumerator can fill in.'}
               </p>
               {activeTab === 'boundary' && segmentGeo && (
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -1600,7 +1522,7 @@ export const UserManagement: React.FC<{
                   >
                     {clearingAllAssignments
                       ? 'Clearing…'
-                      : 'Clear all questionnaires (this project)'}
+                      : 'Clear all questionnaires'}
                   </button>
                 </div>
               )}
@@ -1612,7 +1534,7 @@ export const UserManagement: React.FC<{
                 type="search"
                 value={tasksTabSearch}
                 onChange={(e) => setTasksTabSearch(e.target.value)}
-                placeholder="Search users (name, email, mobile, UID)…"
+                placeholder="Search by name, email or mobile…"
                 className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-800 placeholder:text-gray-400 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                 aria-label="Search enumerators for tasks"
               />
@@ -1636,7 +1558,7 @@ export const UserManagement: React.FC<{
             )}
 
             {activeTab === 'boundary' && segmentGeo && duplicateZoneAssignments.length > 0 && (
-              <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg p-3 space-y-1">
+              <div className="text-[12px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg p-3 space-y-1">
                 <p className="font-semibold">Overlapping boundary assignments detected</p>
                 <p className="text-amber-900">
                   The same zone value is assigned to more than one enumerator. Adjust so each
@@ -1660,7 +1582,7 @@ export const UserManagement: React.FC<{
                 <p className="text-sm text-gray-500">No users match your search.</p>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[12px] text-gray-500">
                     Showing {filteredEnumeratorsForTasks.length}
                     {tasksTabSearch.trim() ? ` of ${activeEnumerators.length}` : ''} enumerator(s)
                   </p>
@@ -1691,7 +1613,7 @@ export const UserManagement: React.FC<{
                 <p className="text-sm text-gray-500">No users match your search.</p>
               ) : (
                 <div className="space-y-2">
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[12px] text-gray-500">
                     Showing {filteredEnumeratorsForTasks.length}
                     {tasksTabSearch.trim() ? ` of ${activeEnumerators.length}` : ''} enumerator(s)
                   </p>
@@ -1703,10 +1625,10 @@ export const UserManagement: React.FC<{
                       <div key={entry.email} className="bg-gray-50 border border-gray-100 rounded-xl p-3 flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-gray-800 truncate">{entry.displayName}</p>
-                          <p className="text-[10px] text-gray-500 truncate">{entry.email}</p>
+                          <p className="text-[11px] text-gray-500 truncate">{entry.email}</p>
                         </div>
                         <label className="flex items-center gap-2 cursor-pointer select-none shrink-0">
-                          <span className={`text-[10px] font-bold uppercase ${isGeoEnabled ? 'text-sky-700' : 'text-gray-400'}`}>
+                          <span className={`text-[11px] font-bold uppercase ${isGeoEnabled ? 'text-sky-700' : 'text-gray-400'}`}>
                             {isGeoEnabled ? 'Enabled' : 'Off'}
                           </span>
                           <input
@@ -1754,7 +1676,7 @@ export const UserManagement: React.FC<{
                 <p className="text-sm text-gray-500">No users match your search.</p>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[12px] text-gray-500">
                     Showing {filteredEnumeratorsForTasks.length}
                     {tasksTabSearch.trim() ? ` of ${activeEnumerators.length}` : ''} enumerator(s)
                   </p>
@@ -1777,17 +1699,17 @@ export const UserManagement: React.FC<{
         )}
 
         {activeTab === 'create' && (
-          <>
+          <div className="rounded-xl border border-slate-200 bg-white p-5">
             <div>
-              <h3 className="text-sm font-bold text-gray-700 mb-2">Create Enumerator Account</h3>
+              <h3 className="text-sm font-bold text-gray-700 mb-2">Add an enumerator</h3>
               <p className="text-xs text-gray-500 mb-6">
-                Create an account directly for a new enumerator. They will be approved automatically.
+                They are added to this project. If the email already has an enumerator account, it joins this project and keeps its password.
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Full Name</label>
+                <label className="text-sm font-semibold text-slate-700 mb-1 block">Full Name</label>
                 <div className="relative">
                   <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input 
@@ -1802,11 +1724,12 @@ export const UserManagement: React.FC<{
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Email</label>
+                <label className="text-sm font-semibold text-slate-700 mb-1 block">Email</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input 
-                    type="email" 
+                    type="email"
+                    autoComplete="off"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="enumerator@ccc.gov.bd"
@@ -1817,11 +1740,13 @@ export const UserManagement: React.FC<{
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Mobile Number</label>
+                <label className="text-sm font-semibold text-slate-700 mb-1 block">Mobile Number</label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input
                     type="tel"
+                    name="enumerator-mobile"
+                    autoComplete="off"
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
                     placeholder="01XXXXXXXXX"
@@ -1832,11 +1757,12 @@ export const UserManagement: React.FC<{
               </div>
 
               <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Initial Password</label>
+                <label className="text-sm font-semibold text-slate-700 mb-1 block">Initial Password</label>
                 <div className="relative">
                   <Key className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
                   <input 
-                    type="password" 
+                    type="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
@@ -1866,22 +1792,10 @@ export const UserManagement: React.FC<{
                 {loading ? 'Creating...' : 'Create Account'}
               </button>
             </form>
-          </>
-        )}
-
-        {activeTab === 'create' && (
-          <div className="pt-6 border-t border-gray-100">
-            <div className="bg-amber-50 p-4 rounded-2xl flex gap-3">
-              <Shield className="text-amber-600 shrink-0" size={20} />
-              <div>
-                <p className="text-xs font-bold text-amber-800 mb-1">Important Note</p>
-                <p className="text-[10px] text-amber-700 leading-relaxed">
-                  Accounts are created through the GeoSurvey API and are approved automatically.
-                </p>
-              </div>
-            </div>
           </div>
         )}
+
+      </div>
       </div>
     </div>
   );

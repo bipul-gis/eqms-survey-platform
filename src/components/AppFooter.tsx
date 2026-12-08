@@ -31,7 +31,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
   if (variant === 'inline') {
     return (
       <div
-        className={`text-[10px] text-slate-500 leading-tight flex items-center gap-1.5 whitespace-nowrap ${className}`}
+        className={`text-[11px] text-slate-500 leading-tight flex items-center gap-1.5 whitespace-nowrap ${className}`}
         aria-label="App attribution"
       >
         <span className="inline-flex items-center gap-1">
@@ -54,7 +54,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
 
   return (
     <footer
-      className={`pt-3 pb-2 text-center text-[11px] text-slate-500 leading-relaxed ${className}`}
+      className={`pt-3 pb-2 text-center text-[12px] text-slate-500 leading-relaxed ${className}`}
       aria-label="App attribution"
     >
       <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">

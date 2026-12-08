@@ -165,7 +165,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             <div>
               <h2 className="text-lg font-bold text-slate-800">My Profile</h2>
               <p className="text-xs text-slate-500">
-                {userProfile.role === 'admin' ? 'Administrator' : 'Field Enumerator'} · {userProfile.email}
+                {userProfile.role === 'admin' ? 'Administrator' : userProfile.role === 'team' ? 'Project Team' : 'Field Enumerator'} · {userProfile.email}
               </p>
             </div>
           </div>
@@ -255,7 +255,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                     className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm"
                   />
                 </div>
-                <p className="text-[10px] text-slate-400 mt-1 ml-1">
+                <p className="text-[11px] text-slate-400 mt-1 ml-1">
                   Used for account identification and password recovery verification.
                 </p>
               </div>

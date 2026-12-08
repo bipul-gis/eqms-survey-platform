@@ -8,8 +8,10 @@
 import React, { Component, Suspense } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 
-const PanelFallback: React.FC<{ label: string }> = ({ label }) => (
-  <div className="h-full w-[22rem] max-w-[100vw] bg-white border-l border-slate-200 shadow-xl flex items-center justify-center">
+const DEFAULT_WIDTH = 'w-[22rem]';
+
+const PanelFallback: React.FC<{ label: string; widthClass: string }> = ({ label, widthClass }) => (
+  <div className={`h-full ${widthClass} max-w-[100vw] bg-white border-r border-slate-200 shadow-xl flex items-center justify-center`}>
     <div className="flex items-center gap-3 text-slate-600">
       <div className="w-5 h-5 border-2 border-slate-300 border-t-blue-600 rounded-full animate-spin" />
       <span className="text-sm font-medium">{label}</span>
@@ -70,7 +72,7 @@ class PanelErrorBoundary extends Component {
           Something went wrong opening this panel. Reload the page and try again — if it keeps
           happening, share the message below.
         </p>
-        <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-700">
+        <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-slate-50 border border-slate-200 p-3 text-[12px] text-slate-700">
           {error.message}
         </pre>
         <button
@@ -88,9 +90,11 @@ class PanelErrorBoundary extends Component {
 export const PanelSuspense: React.FC<{
   label?: string;
   onClose?: () => void;
+  /** Tailwind width of the panel being loaded, so the placeholder matches it. */
+  widthClass?: string;
   children: React.ReactNode;
-}> = ({ label = 'Loading…', onClose, children }) => (
+}> = ({ label = 'Loading…', onClose, widthClass = DEFAULT_WIDTH, children }) => (
   <PanelErrorBoundary onClose={onClose}>
-    <Suspense fallback={<PanelFallback label={label} />}>{children}</Suspense>
+    <Suspense fallback={<PanelFallback label={label} widthClass={widthClass} />}>{children}</Suspense>
   </PanelErrorBoundary>
 );

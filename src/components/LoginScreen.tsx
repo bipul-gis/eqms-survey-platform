@@ -551,7 +551,7 @@ export const LoginScreen: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-[10px] text-slate-400 text-center mt-6 uppercase tracking-wider">Authorized Access Only</p>
+        <p className="text-[11px] text-slate-400 text-center mt-6 uppercase tracking-wider">Authorized Access Only</p>
       </div>
       </div>
       <AppFooter className="border-t border-slate-200 bg-white/70 backdrop-blur" />

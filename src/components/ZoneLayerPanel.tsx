@@ -303,7 +303,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
           </div>
           <div className="min-w-0">
             <h3 className="font-bold text-slate-900 truncate">Zone boundaries</h3>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="text-[12px] text-slate-500 truncate">
               {project.name} · import SHP → assign by attribute
             </p>
           </div>
@@ -340,7 +340,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
           <div className="flex items-center justify-between bg-slate-50 px-3 py-2">
             <div>
               <h4 className="text-xs font-bold text-slate-800">Uploaded SHP layers</h4>
-              <p className="text-[10px] text-slate-500">{layers.length} layer(s) · newest layer is active for assignment/geofencing</p>
+              <p className="text-[11px] text-slate-500">{layers.length} layer(s) · newest layer is active for assignment/geofencing</p>
             </div>
           </div>
           {layers.length === 0 ? (
@@ -351,9 +351,9 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
                 <div key={item.id} className={`flex items-center gap-2 px-3 py-2 ${item.id === layer?.id ? 'bg-sky-50/70' : 'bg-white'}`}>
                   <button type="button" onClick={() => void selectLayer(item)} className="min-w-0 flex-1 text-left">
                     <span className="block truncate text-xs font-semibold text-slate-800">{item.name}</span>
-                    <span className="block text-[10px] text-slate-500">{item.featureCount} polygons · {item.assignmentField || 'No assignment field'}</span>
+                    <span className="block text-[11px] text-slate-500">{item.featureCount} polygons · {item.assignmentField || 'No assignment field'}</span>
                   </button>
-                  {index === 0 && <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-sky-700">Active</span>}
+                  {index === 0 && <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[11px] font-bold uppercase text-sky-700">Active</span>}
                   <button type="button" onClick={() => void removeLayer(item)} disabled={busy} className="rounded p-1.5 text-red-500 hover:bg-red-50 disabled:opacity-40" title={`Delete ${item.name} from server`} aria-label={`Delete ${item.name}`}>
                     <Trash2 size={14} />
                   </button>
@@ -365,7 +365,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
 
         {pendingLayers.length > 1 && (
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">SHP layers in this ZIP</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">SHP layers in this ZIP</span>
             <select value={activePendingLayer} onChange={(event) => choosePendingLayer(Number(event.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
               {pendingLayers.map((item, index) => <option key={`${item.name}-${index}`} value={index}>{item.name} · {item.features.length.toLocaleString()} polygons</option>)}
             </select>
@@ -374,7 +374,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
 
         {(layer || pendingLayers.length > 0) && <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="block sm:col-span-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Layer name</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Layer name</span>
             <input
               value={layerName}
               onChange={(e) => {
@@ -386,7 +386,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
             />
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Assignment field
             </span>
             <select
@@ -405,12 +405,12 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-[10px] text-slate-400">
+            <span className="mt-1 block text-[11px] text-slate-400">
               Used to assign enumerators in User Management.
             </span>
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Label field
             </span>
             <select
@@ -429,7 +429,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
                 </option>
               ))}
             </select>
-            <span className="mt-1 block text-[10px] text-slate-400">
+            <span className="mt-1 block text-[11px] text-slate-400">
               Shown as the zone name on the map.
             </span>
           </label>
@@ -485,7 +485,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
           <button type="button" aria-expanded={showAttributeTable} onClick={() => setShowAttributeTable((shown) => !shown)} className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-left hover:bg-slate-50">
             <span>
               <span className="block text-xs font-bold uppercase tracking-wider text-slate-600">Attribute table</span>
-              <span className="block text-[10px] text-slate-400">{tableRows.length} row(s) · {layer.name}</span>
+              <span className="block text-[11px] text-slate-400">{tableRows.length} row(s) · {layer.name}</span>
             </span>
             {showAttributeTable ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </button>
@@ -494,7 +494,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
               {layer.name}
             </h4>
-            <span className="text-[11px] text-slate-400">{tableRows.length} row(s)</span>
+            <span className="text-[12px] text-slate-400">{tableRows.length} row(s)</span>
           </div>
           {loading && tableRows.length === 0 ? (
             <p className="text-sm text-slate-400 italic">Loading…</p>
@@ -538,7 +538,7 @@ export const ZoneLayerPanel: React.FC<ZoneLayerPanelProps> = ({
                 </tbody>
               </table>
               {tableRows.length > 500 && (
-                <p className="text-[10px] text-slate-400 px-2 py-1">Showing first 500 rows.</p>
+                <p className="text-[11px] text-slate-400 px-2 py-1">Showing first 500 rows.</p>
               )}
             </div>
           )}

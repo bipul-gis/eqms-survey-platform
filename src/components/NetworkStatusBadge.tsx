@@ -31,7 +31,7 @@ export const NetworkStatusBadge: React.FC<{ className?: string; compactOnMobile?
   if (!online) {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-amber-100 text-amber-800 border border-amber-200 ${className}`}
         title="You're offline. Drafts and submissions are saved locally and will sync automatically when the connection returns."
       >
         <CloudOff size={12} className="shrink-0" />
@@ -45,7 +45,7 @@ export const NetworkStatusBadge: React.FC<{ className?: string; compactOnMobile?
       type="button"
       onClick={() => void retryPendingUploads()}
       disabled={syncing}
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200 ${className} ${syncing ? 'opacity-80 cursor-default' : 'hover:bg-sky-200 transition-colors'}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-sky-100 text-sky-800 border border-sky-200 ${className} ${syncing ? 'opacity-80 cursor-default' : 'hover:bg-sky-200 transition-colors'}`}
       title={pendingCount > 0 ? `${pendingCount} response${pendingCount === 1 ? '' : 's'} waiting to upload.` : 'Connected. Uploading offline drafts and submissions.'}
     >
       <RefreshCw size={12} className={`shrink-0 ${syncing ? 'animate-spin' : ''}`} />
@@ -68,7 +68,7 @@ export const NetworkStatusBadgeAlways: React.FC<{ className?: string }> = ({
   if (!online) {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-amber-100 text-amber-800 border border-amber-200 ${className}`}
       >
         <CloudOff size={12} className="shrink-0" />
         <span>{pendingCount > 0 ? `Offline · ${pendingCount} queued` : 'Offline · saving locally'}</span>
@@ -81,7 +81,7 @@ export const NetworkStatusBadgeAlways: React.FC<{ className?: string }> = ({
         type="button"
         onClick={() => void retryPendingUploads()}
         disabled={syncing}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200 ${className} ${syncing ? 'opacity-80 cursor-default' : 'hover:bg-sky-200 transition-colors'}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-sky-100 text-sky-800 border border-sky-200 ${className} ${syncing ? 'opacity-80 cursor-default' : 'hover:bg-sky-200 transition-colors'}`}
       >
         <RefreshCw size={12} className={`shrink-0 ${syncing ? 'animate-spin' : ''}`} />
         <span className={textClassName}>{syncing ? `Syncing (${pendingCount})` : `Retry uploads (${pendingCount})`}</span>
@@ -90,7 +90,7 @@ export const NetworkStatusBadgeAlways: React.FC<{ className?: string }> = ({
   }
   return (
     <div
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 ${className}`}
     >
       <Wifi size={12} className="shrink-0" />
       <span>Online</span>

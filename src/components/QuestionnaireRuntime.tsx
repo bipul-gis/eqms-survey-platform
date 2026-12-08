@@ -129,12 +129,12 @@ const ComputedAnswerCell: React.FC<{
         <span className="text-sm font-mono break-all min-w-0">
           {hasValue ? display : 'Waiting for operand answers…'}
         </span>
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-violet-700 bg-white border border-violet-200 rounded-full px-1.5 py-0.5 shrink-0">
+        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-violet-700 bg-white border border-violet-200 rounded-full px-1.5 py-0.5 shrink-0">
           <Sigma size={10} /> Auto
         </span>
       </div>
       {spec?.operation && (
-        <p className="text-[10px] text-slate-400">
+        <p className="text-[11px] text-slate-400">
           Auto-calculated from other answers. You can&rsquo;t edit this field directly.
         </p>
       )}
@@ -568,7 +568,7 @@ export const EnumeratorInfoTable: React.FC<{
                 placeholder={getLocalizedText('Enter years / বছর লিখুন', language)}
                 className={`${cls} pr-12`}
               />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 {getLocalizedText('Years / বছর', language)}
               </span>
             </div>
@@ -581,7 +581,7 @@ export const EnumeratorInfoTable: React.FC<{
                 placeholder={getLocalizedText('Enter months / মাস লিখুন', language)}
                 className={`${cls} pr-14`}
               />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 {getLocalizedText('Months / মাস', language)}
               </span>
             </div>
@@ -732,7 +732,7 @@ export const EnumeratorInfoTable: React.FC<{
         <div>
           <div className="text-sm font-bold">{getLocalizedText(info.title || '', language as SurveyLanguage) || 'Enumerator Information'}</div>
           {info.description && (
-            <div className="text-[11px] text-indigo-100/90">{getLocalizedText(info.description, language as SurveyLanguage)}</div>
+            <div className="text-[12px] text-indigo-100/90">{getLocalizedText(info.description, language as SurveyLanguage)}</div>
           )}
         </div>
       </div>
@@ -755,7 +755,7 @@ export const EnumeratorInfoTable: React.FC<{
                 >
                   {renderInput(f)}
                   {lockedFieldIds?.has(f.id) && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-1.5 py-0.5 mt-1">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-1.5 py-0.5 mt-1">
                       {lockReasons?.[f.id] || 'Auto-filled'}
                     </span>
                   )}
@@ -1019,7 +1019,7 @@ export const SubmissionGpsCaptureWidget: React.FC<GpsCaptureWidgetProps> = ({
           <Satellite size={16} />
           <div className="flex-1 min-w-0">
             <div className="text-sm font-bold">{title || 'Submission GPS Location'}</div>
-            <div className="text-[11px] text-white/90">
+            <div className="text-[12px] text-white/90">
               {gpsCaptureSummary(config)}
               {config.required && <> • Required</>}
             </div>
@@ -1163,11 +1163,11 @@ const OsmMiniMap: React.FC<{ lat: number; lng: number; accuracy?: number }> = ({
             />
           </div>
           <div className="absolute w-3 h-3 rounded-full bg-amber-600 ring-4 ring-white shadow" aria-hidden />
-          <div className="absolute top-1.5 left-1.5 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+          <div className="absolute top-1.5 left-1.5 text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
             Offline preview
           </div>
         </div>
-        <div className="px-2.5 py-1.5 text-[10px] text-slate-600 flex items-center justify-between gap-2 border-t border-amber-100 bg-white/70">
+        <div className="px-2.5 py-1.5 text-[11px] text-slate-600 flex items-center justify-between gap-2 border-t border-amber-100 bg-white/70">
           <span className="font-mono">
             {lat.toFixed(6)}, {lng.toFixed(6)}
             {Number.isFinite(acc) && <> · ±{Math.round(acc)} m</>}
@@ -1199,7 +1199,7 @@ const OsmMiniMap: React.FC<{ lat: number; lng: number; accuracy?: number }> = ({
           style={{ border: 0, height: 'calc(100% + 36px)' }}
         />
       </div>
-      <div className="px-2.5 py-1 text-[10px] text-slate-500 flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60">
+      <div className="px-2.5 py-1 text-[11px] text-slate-500 flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60">
         <span className="truncate">Marker = your device's current position.</span>
         <a
           href={viewUrl}
@@ -1255,7 +1255,7 @@ const WatchingPanel: React.FC<{
       </div>
 
       <div>
-        <div className="flex justify-between text-[10px] font-semibold text-slate-500 mb-1">
+        <div className="flex justify-between text-[11px] font-semibold text-slate-500 mb-1">
           <span>Stabilization</span>
           <span>{Math.round(stabilizeProgress)}%</span>
         </div>
@@ -1272,7 +1272,7 @@ const WatchingPanel: React.FC<{
         />
       )}
 
-      <p className="text-[11px] text-slate-500 italic">
+      <p className="text-[12px] text-slate-500 italic">
         {state.samples} sample{state.samples === 1 ? '' : 's'} received. Stand still and keep the
         device under open sky for best results.
       </p>
@@ -1334,9 +1334,9 @@ const Stat: React.FC<{
   ok?: boolean;
 }> = ({ label, value, hint, ok }) => (
   <div className={`border rounded-md px-2.5 py-1.5 ${ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white'}`}>
-    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{label}</div>
+    <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</div>
     <div className="text-sm font-bold text-slate-800 break-all">{value}</div>
-    {hint && <div className="text-[10px] text-slate-400">{hint}</div>}
+    {hint && <div className="text-[11px] text-slate-400">{hint}</div>}
   </div>
 );
 
@@ -1437,11 +1437,11 @@ export const PhotoCaptureWidget: React.FC<{
             alt="Captured photo"
             className="max-h-64 w-full object-contain bg-slate-950/5"
           />
-          <div className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+          <div className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
             <CheckCircle2 size={12} /> Captured
           </div>
           {value && typeof value === 'object' && (value as PhotoAnswer).fileName && (
-            <div className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white">
+            <div className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white">
               {(value as PhotoAnswer).fileName}
             </div>
           )}
@@ -1450,14 +1450,14 @@ export const PhotoCaptureWidget: React.FC<{
         <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-6 text-center">
           <Camera className="mx-auto mb-2 text-slate-400" size={28} />
           <p className="text-xs font-semibold text-slate-700">Take a photo with the device camera</p>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1 text-[12px] text-slate-500">
             Opens the phone camera app. You can also pick from the gallery if needed.
           </p>
         </div>
       )}
 
       {error && (
-        <div className="flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-800">
+        <div className="flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-[12px] text-amber-800">
           <AlertCircle size={14} className="mt-0.5 shrink-0" />
           <span>{error}</span>
         </div>
@@ -1601,7 +1601,7 @@ export const RuntimeQuestion: React.FC<{
   if (question.type === 'section') {
     return (
       <div className="rounded-lg border-l-4 border-indigo-500 bg-gradient-to-r from-indigo-50 to-sky-50 px-4 py-3">
-        <div className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">
+        <div className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
           Section {numberLabel || ''}
         </div>
         <h4 className="text-base font-bold text-indigo-950">{getLocalizedText(question.question, language, question.questionTranslations)}</h4>
@@ -1715,7 +1715,7 @@ export const RuntimeQuestion: React.FC<{
                 placeholder={getLocalizedText('Enter years / বছর লিখুন', language)}
                 className={`${cls} pr-12`}
               />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-slate-400 uppercase tracking-wider">
                 {getLocalizedText('Years / বছর', language)}
               </span>
             </div>
@@ -1730,7 +1730,7 @@ export const RuntimeQuestion: React.FC<{
                 placeholder={getLocalizedText('Enter months / মাস লিখুন', language)}
                 className={`${cls} pr-14`}
               />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-slate-400 uppercase tracking-wider">
                 {getLocalizedText('Months / মাস', language)}
               </span>
             </div>
@@ -1995,7 +1995,7 @@ export const RuntimeQuestion: React.FC<{
     case 'matrix':
       body = (
         <div className="space-y-1">
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[12px] text-slate-500">
             Select one option in each row — every row is required (e.g. হ্যাঁ or না).
           </p>
           <div className="overflow-x-auto">

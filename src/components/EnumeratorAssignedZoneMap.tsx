@@ -85,12 +85,12 @@ const SurveyPointMarker: React.FC<{ point: SurveyLocationPoint }> = React.memo((
       <Popup>
         <div className="min-w-[210px]">
           <div className="mb-2 border-b border-slate-200 pb-2">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-600">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
               Surveyed point
             </p>
             <p className="text-sm font-bold capitalize text-slate-900">{status}</p>
           </div>
-          <table className="w-full text-[11px]">
+          <table className="w-full text-[12px]">
             <tbody>
               <tr className="border-b border-slate-100">
                 <td className="py-1 pr-2 font-semibold text-slate-600">Lat</td>
@@ -204,7 +204,7 @@ export const EnumeratorAssignedZoneMap: React.FC<{
                 <span>Hide map</span>
               </button>
             </div>
-            <p className="mt-0.5 text-[11px] leading-tight text-slate-600">
+            <p className="mt-0.5 text-[12px] leading-tight text-slate-600">
               Stay within {bufferMeters} m buffer of assigned boundary.
             </p>
           </div>
@@ -371,12 +371,12 @@ export const EnumeratorAssignedZoneMap: React.FC<{
             )}
           </div>
           {error && !location && (
-            <p className="border-t border-amber-100 bg-amber-50 px-4 py-2 text-[11px] text-amber-800">
+            <p className="border-t border-amber-100 bg-amber-50 px-4 py-2 text-[12px] text-amber-800">
               Location unavailable: {error}
             </p>
           )}
           {surveyLocationsError && (
-            <p className="border-t border-amber-100 bg-amber-50 px-4 py-2 text-[11px] text-amber-800">
+            <p className="border-t border-amber-100 bg-amber-50 px-4 py-2 text-[12px] text-amber-800">
               Survey locations unavailable: {surveyLocationsError.message}
             </p>
           )}

@@ -1,3 +1,4 @@
+import { isManagerRole } from '../lib/roles';
 import React, { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Polygon, useMapEvents, Circle, CircleMarker, GeoJSON, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
@@ -678,7 +679,7 @@ const PointMarker = React.memo(({
       <div className="min-w-[240px]">
         {adminEnumeratorDisplayName ? (
           <div className="mb-2 pb-2 border-b border-amber-100">
-            <p className="text-[10px] font-semibold text-amber-800 uppercase tracking-wide">Enumerator</p>
+            <p className="text-[11px] font-semibold text-amber-800 uppercase tracking-wide">Enumerator</p>
             <p className="text-sm font-bold text-slate-900 leading-snug">{adminEnumeratorDisplayName}</p>
           </div>
         ) : null}
@@ -687,13 +688,13 @@ const PointMarker = React.memo(({
             {feature.attributes?.__source === 'geojson_upload' || feature.attributes?.__source === 'shapefile_upload' || feature.attributes?.projectId ? 'Feature Attributes' : 'Landmark Attributes'}
           </p>
           {(feature.attributes?.__layerName || feature.attributes?.layerName) && (
-            <span className="text-[10px] bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-full">
+            <span className="text-[11px] bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-full">
               {feature.attributes?.__layerName || feature.attributes?.layerName}
             </span>
           )}
         </div>
         <div className="max-h-48 overflow-auto border border-gray-100 rounded">
-          <table className="w-full text-[10px]">
+          <table className="w-full text-[11px]">
             <tbody>
               {popupAttributes.map(([k, v]) => (
                 <tr key={k} className="border-b border-gray-100 last:border-b-0">
@@ -813,15 +814,15 @@ const LineMarker = React.memo(({
           <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
             <span>Line Feature</span>
             {(feature.attributes?.__layerName || feature.attributes?.layerName) && (
-              <span className="text-[10px] bg-indigo-50 text-indigo-700 font-semibold px-1.5 py-0.5 rounded border border-indigo-100">
+              <span className="text-[11px] bg-indigo-50 text-indigo-700 font-semibold px-1.5 py-0.5 rounded border border-indigo-100">
                 {feature.attributes?.__layerName || feature.attributes?.layerName}
               </span>
             )}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">#{feature.id.slice(0, 8)}</span>
+          <span className="text-[11px] text-slate-400 font-mono">#{feature.id.slice(0, 8)}</span>
         </div>
         <div className="max-h-40 overflow-auto border border-gray-100 rounded mb-2">
-          <table className="w-full text-[10px]">
+          <table className="w-full text-[11px]">
             <tbody>
               {popupAttributes.map(([k, v]) => (
                   <tr key={k} className="border-b border-gray-100 last:border-b-0">
@@ -920,15 +921,15 @@ const PolygonMarker = React.memo(({
           <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
             <span>Polygon Feature</span>
             {(feature.attributes?.__layerName || feature.attributes?.layerName) && (
-              <span className="text-[10px] bg-teal-50 text-teal-700 font-semibold px-1.5 py-0.5 rounded border border-teal-100">
+              <span className="text-[11px] bg-teal-50 text-teal-700 font-semibold px-1.5 py-0.5 rounded border border-teal-100">
                 {feature.attributes?.__layerName || feature.attributes?.layerName}
               </span>
             )}
           </p>
-          <span className="text-[10px] text-slate-400 font-mono">#{feature.id.slice(0, 8)}</span>
+          <span className="text-[11px] text-slate-400 font-mono">#{feature.id.slice(0, 8)}</span>
         </div>
         <div className="max-h-40 overflow-auto border border-gray-100 rounded mb-2">
-          <table className="w-full text-[10px]">
+          <table className="w-full text-[11px]">
             <tbody>
               {popupAttributes.map(([k, v]) => (
                   <tr key={k} className="border-b border-gray-100 last:border-b-0">
@@ -997,13 +998,13 @@ const LandmarkGeoJsonPoint = React.memo(({
       <div className="min-w-[220px]">
         {adminEnumeratorDisplayName ? (
           <div className="mb-2 pb-2 border-b border-amber-100">
-            <p className="text-[10px] font-semibold text-amber-800 uppercase tracking-wide">Enumerator</p>
+            <p className="text-[11px] font-semibold text-amber-800 uppercase tracking-wide">Enumerator</p>
             <p className="text-sm font-bold text-slate-900 leading-snug">{adminEnumeratorDisplayName}</p>
           </div>
         ) : null}
         <p className="text-xs font-bold text-gray-700 mb-2">Landmark (GeoJSON)</p>
         <div className="max-h-44 overflow-auto border border-gray-100 rounded">
-          <table className="w-full text-[10px]">
+          <table className="w-full text-[11px]">
             <tbody>
               {normalizeLandmarkAttributesForDisplay(p.properties || {}, 'point').map(([k, v]) => (
                 <tr key={k} className="border-b border-gray-100 last:border-b-0">
@@ -1072,17 +1073,17 @@ const SurveyLocationCircle: React.FC<{ point: SurveyLocationMarker }> = React.me
       <Popup>
         <div className="min-w-[220px]">
           <div className="mb-2 pb-2 border-b border-slate-200">
-            <p className="text-[10px] font-semibold text-slate-700 uppercase tracking-wide">
+            <p className="text-[11px] font-semibold text-slate-700 uppercase tracking-wide">
               HH Survey Location
             </p>
             <p className="text-sm font-bold text-slate-900 leading-snug">
               {point.respondentName || 'Unknown enumerator'}
             </p>
             {point.respondentEmail ? (
-              <p className="text-[11px] text-slate-500">{point.respondentEmail}</p>
+              <p className="text-[12px] text-slate-500">{point.respondentEmail}</p>
             ) : null}
           </div>
-          <table className="w-full text-[11px]">
+          <table className="w-full text-[12px]">
             <tbody>
               <tr className="border-b border-gray-100">
                 <td className="py-1 pr-2 font-semibold text-gray-600">Status</td>
@@ -1172,9 +1173,9 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 }) => {
   const { location, requestLocation } = useGeoLocation();
   const { user, userProfile } = useAuth();
-  const isAdminUser = userProfile?.role === 'admin';
+  const isAdminUser = isManagerRole(userProfile?.role);
   const isApprovedAdmin =
-    userProfile?.role === 'admin' && userProfile?.status === 'approved';
+    isManagerRole(userProfile?.role) && userProfile?.status === 'approved';
   const isEnumeratorUser = userProfile?.role === 'enumerator';
   const submittedFeatureIdSet = useMemo(() => new Set(submittedFeatureIds), [submittedFeatureIds]);
   const hasWardLayer = !!(wards && Array.isArray(wards.features) && wards.features.length > 0);
@@ -1873,7 +1874,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
               )}
               {importedZoneLayers && importedZoneLayers.length > 0 ? (
                 <div className="mt-2 border-t border-slate-100 pt-2">
-                  <p className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Uploaded SHP layers</p>
+                  <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Uploaded SHP layers</p>
                   <div className="max-h-36 space-y-1 overflow-y-auto">
                     {importedZoneLayers.map((item) => (
                       <label key={item.id} className="flex items-center justify-between gap-2 cursor-pointer font-medium text-slate-700">
@@ -1885,7 +1886,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
                           />
                           <span className="truncate">{item.name}</span>
                         </span>
-                        <span className="shrink-0 text-[11px] font-normal text-slate-500">({item.data.features.length})</span>
+                        <span className="shrink-0 text-[12px] font-normal text-slate-500">({item.data.features.length})</span>
                       </label>
                     ))}
                   </div>
@@ -1899,7 +1900,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
                   />
                   <span>
                     Zone Boundaries
-                    <span className="text-[11px] font-normal text-slate-500">
+                    <span className="text-[12px] font-normal text-slate-500">
                       {' '}
                       ({zoneBoundaries.features.length})
                     </span>
@@ -1924,7 +1925,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
                       aria-hidden
                     />
                     HH Survey Location
-                    <span className="text-[11px] font-normal text-slate-500">
+                    <span className="text-[12px] font-normal text-slate-500">
                       ({surveyLocations.length})
                     </span>
                   </span>
@@ -1963,14 +1964,14 @@ export const MapComponent: React.FC<MapComponentProps> = ({
 
               return (
                 <div className="border-t pt-2 mt-2">
-                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center justify-between">
+                  <div className="text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center justify-between">
                     <span>Geospatial Layers</span>
-                    <span className="text-[10px] bg-sky-50 text-sky-700 font-semibold px-1.5 py-0.5 rounded border border-sky-100">
+                    <span className="text-[11px] bg-sky-50 text-sky-700 font-semibold px-1.5 py-0.5 rounded border border-sky-100">
                       {visibleImportedLayers.length}
                     </span>
                   </div>
                   {visibleImportedLayers.some((lyr) => surveyLayerKeyMatches(activeSurveyLayerKeys, `feature:${lyr.name}`)) && (
-                    <div className="flex items-center text-[8px] font-bold text-slate-400 select-none px-1.5 pb-0.5">
+                    <div className="flex items-center text-[11px] font-bold text-slate-400 select-none px-1.5 pb-0.5">
                       <span className="w-5 shrink-0" />
                       <div className="flex shrink-0 items-center gap-1.5 w-[50px] justify-center text-center">
                         <span className="w-2.5 text-center" title="Pending">P</span>
@@ -2042,7 +2043,7 @@ export const MapComponent: React.FC<MapComponentProps> = ({
                               {lyr.name}
                             </span>
                           </label>
-                          <span className="shrink-0 text-right text-[10px] tabular-nums text-slate-400">({lyr.count.toLocaleString()})</span>
+                          <span className="shrink-0 text-right text-[11px] tabular-nums text-slate-400">({lyr.count.toLocaleString()})</span>
                         </div>
                         </div>
                       );

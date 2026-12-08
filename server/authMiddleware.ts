@@ -9,6 +9,8 @@ export interface GeosurveyAuthenticatedRequest extends Request {
     profile: ReturnType<typeof userToProfile>;
     sessionToken: string;
   };
+  /** The real account when a team member's request was verified for their project. */
+  teamMember?: DbUser;
 }
 
 export async function requireAuth(
@@ -16,6 +18,10 @@ export async function requireAuth(
   res: Response,
   next: NextFunction
 ): Promise<void> {
+  if (req.geosurveySession) {
+    next();
+    return;
+  }
   const token = extractSessionToken(req);
   if (!token) {
     res.status(401).json({ error: 'Authentication required.' });

@@ -471,7 +471,7 @@ export const EnumeratorQuestionnaireList: React.FC<EnumeratorQuestionnaireListPr
             <h1 className="text-base font-bold text-slate-900 leading-tight truncate">
               My Questionnaires
             </h1>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="text-[12px] text-slate-500 truncate">
               {userProfile.displayName || userProfile.email} · Enumerator
             </p>
           </div>
@@ -729,18 +729,18 @@ const QuestionnaireCard: React.FC<{
               {q.title || '(untitled)'}
             </h3>
             {q.version && (
-              <p className="text-[10px] text-slate-400 mt-0.5">v{q.version}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5">v{q.version}</p>
             )}
           </div>
           {inactive && (
-            <span className="text-[9px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded shrink-0">
+            <span className="text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded shrink-0">
               Inactive
             </span>
           )}
         </div>
 
         {q.description && (
-          <p className="text-[11px] text-slate-500 line-clamp-2">{q.description}</p>
+          <p className="text-[12px] text-slate-500 line-clamp-2">{q.description}</p>
         )}
 
         {/* Counts update from the loaded questionnaire definition; section markers aren't respondent questions. */}
@@ -775,7 +775,7 @@ const QuestionnaireCard: React.FC<{
 
         {hasDraft && (() => {
           const saved = tsToDate(stats.latestDraft?.updatedAt) || tsToDate(stats.latestDraft?.submittedAt);
-          return saved ? <p className="text-[10px] font-medium text-amber-600/80">Saved {formatRelative(saved)}</p> : null;
+          return saved ? <p className="text-[11px] font-medium text-amber-600/80">Saved {formatRelative(saved)}</p> : null;
         })()}
       </div>
 
@@ -809,7 +809,7 @@ const StatusPill: React.FC<{ tone: PillTone; icon: React.ReactNode; label: strin
   label
 }) => (
   <span
-    className={`inline-flex items-center gap-1 text-[10px] font-semibold border rounded-full px-2 py-0.5 ${PILL_TONES[tone]}`}
+    className={`inline-flex items-center gap-1 text-[11px] font-semibold border rounded-full px-2 py-0.5 ${PILL_TONES[tone]}`}
   >
     {icon}
     {label}
@@ -904,7 +904,7 @@ const MyResponsesPanel: React.FC<{
             <FileText size={16} className="text-blue-600 shrink-0" />
             <span className="truncate">{questionnaire.title}</span>
           </h1>
-          <p className="text-[11px] text-slate-500 truncate">
+          <p className="text-[12px] text-slate-500 truncate">
             My responses · {totalCount} total
           </p>
         </div>
@@ -986,13 +986,13 @@ const MyResponsesPanel: React.FC<{
                     className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase">
+                      <span className="text-[11px] font-bold text-slate-400 uppercase">
                         #{idx + 1}
                       </span>
                       <ResponseStatusPill status={r.status} />
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                         {serialColumnLabel || 'Submission ID'}
                       </p>
                       {(() => {
@@ -1003,7 +1003,7 @@ const MyResponsesPanel: React.FC<{
                               <span className="font-mono text-sm font-bold tabular-nums text-slate-800">
                                 {serial}
                               </span>
-                              <p className="text-[10px] text-slate-400">
+                              <p className="text-[11px] text-slate-400">
                                 Submission ID:{' '}
                                 <span className="font-mono">{r.id.slice(0, 8)}…</span>
                               </p>
@@ -1014,13 +1014,13 @@ const MyResponsesPanel: React.FC<{
                       })()}
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                      <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
                         Last updated
                       </p>
                       {lastTouched ? (
                         <>
                           <p className="text-xs text-slate-700">{fmtDate(lastTouched)}</p>
-                          <p className="text-[10px] text-slate-400">
+                          <p className="text-[11px] text-slate-400">
                             {formatRelative(lastTouched)}
                           </p>
                         </>
@@ -1066,19 +1066,19 @@ const MyResponsesPanel: React.FC<{
             <table className="w-full min-w-[36rem] text-left border-collapse">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="px-3 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider w-10">
+                  <th className="px-3 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider w-10">
                     #
                   </th>
-                  <th className="px-3 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th className="px-3 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     {serialColumnLabel || 'Submission ID'}
                   </th>
-                  <th className="px-3 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th className="px-3 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Last Updated
                   </th>
-                  <th className="px-3 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th className="px-3 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Status
                   </th>
-                  <th className="px-3 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right whitespace-nowrap">
+                  <th className="px-3 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider text-right whitespace-nowrap">
                     Actions
                   </th>
                 </tr>
@@ -1100,7 +1100,7 @@ const MyResponsesPanel: React.FC<{
                                 <span className="font-mono text-sm font-bold tabular-nums text-slate-800">
                                   {serial}
                                 </span>
-                                <div className="text-[10px] text-slate-400 truncate" title={r.id}>
+                                <div className="text-[11px] text-slate-400 truncate" title={r.id}>
                                   Submission: {r.id.slice(0, 10)}…
                                 </div>
                               </div>
@@ -1115,7 +1115,7 @@ const MyResponsesPanel: React.FC<{
                             <div className="text-slate-700">
                               {fmtDate(lastTouched)}
                             </div>
-                            <div className="text-[10px] text-slate-400">
+                            <div className="text-[11px] text-slate-400">
                               {formatRelative(lastTouched)}
                             </div>
                           </div>
@@ -1182,7 +1182,7 @@ const ResponseStatusPill: React.FC<{
           : 'bg-amber-100 text-amber-700';
   return (
     <span
-      className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${styles}`}
+      className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full ${styles}`}
     >
       {status === 'queued' ? 'queued' : status}
     </span>

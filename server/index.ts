@@ -21,6 +21,7 @@ import {
   requireAuth,
   type GeosurveyAuthenticatedRequest,
 } from './authMiddleware';
+import { projectsOfUser, teamAccess } from './access';
 import { buildCorsOptions } from './corsConfig';
 import {
   bulkDeleteFeatures,
@@ -179,6 +180,7 @@ app.post('/api/auth/logout', async (req, res) => {
 });
 
 app.use('/api', requireAuth);
+app.use('/api', teamAccess);
 
 app.get('/api/mis-projects', requireApproved, async (_req, res) => {
   try {
@@ -201,9 +203,12 @@ app.get('/api/mis-projects', requireApproved, async (_req, res) => {
   }
 });
 
-app.get('/api/geosurvey-projects', requireApproved, async (_req, res) => {
+app.get('/api/geosurvey-projects', requireApproved, async (req: GeosurveyAuthenticatedRequest, res) => {
   try {
-    const items = await listActiveGeosurveyProjects();
+    const me = req.geosurveySession!.user;
+    const items = (await listActiveGeosurveyProjects()).filter(
+      (item) => me.role !== 'team' || me.projectIds.includes(item.projectId)
+    );
     res.json({
       items: items.map((item) => ({
         ...(item.projectPayload || {}),
@@ -358,9 +363,15 @@ app.patch('/api/geosurvey-projects/:id/map-layer-styles', requireAdmin, async (r
   }
 });
 
-app.get('/api/users', requireAdmin, async (_req, res) => {
-  const users = await listUsers();
-  res.json({ items: users.map(userToProfile) });
+app.get('/api/users', requireAdmin, async (req: GeosurveyAuthenticatedRequest, res) => {
+  const team = req.teamMember;
+  const items = [];
+  for (const user of await listUsers()) {
+    const memberOf = await projectsOfUser(user);
+    if (team && !(user.role === 'enumerator' && memberOf.some((id) => team.projectIds.includes(id)))) continue;
+    items.push({ ...userToProfile(user), memberProjectIds: memberOf });
+  }
+  res.json({ items });
 });
 
 app.get('/api/users/:id', requireAuth, async (req: GeosurveyAuthenticatedRequest, res) => {
@@ -399,6 +410,7 @@ app.patch('/api/users/:id', requireAuth, async (req: GeosurveyAuthenticatedReque
     delete patch.projectZoneBufferMeters;
     delete patch.assignedZoneLayerId;
     delete patch.assignedGeospatialProjectIds;
+    delete patch.projectIds;
   }
   const allowedKeys = [
     'email',
@@ -418,6 +430,7 @@ app.patch('/api/users/:id', requireAuth, async (req: GeosurveyAuthenticatedReque
     'projectZoneBufferMeters',
     'assignedZoneLayerId',
     'assignedGeospatialProjectIds',
+    'projectIds',
   ] as const;
   const cleanPatch: Record<string, unknown> = {};
   for (const key of allowedKeys) {
@@ -465,7 +478,26 @@ app.post('/api/users/enumerator', requireAdmin, async (req: GeosurveyAuthenticat
       password: String(req.body?.password || ''),
       displayName: String(req.body?.displayName || ''),
       mobileNumber: req.body?.mobileNumber ? String(req.body.mobileNumber) : undefined,
+      projectId: req.body?.projectId ? String(req.body.projectId) : undefined,
     });
+    res.json({ profile });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+  }
+});
+
+// Team accounts are created by administrators only (team requests are refused by teamAccess).
+app.post('/api/users/team', requireAdmin, async (req: GeosurveyAuthenticatedRequest, res) => {
+  try {
+    const profile = await adminCreateEnumerator(
+      req.geosurveySession!.user.id,
+      {
+        email: String(req.body?.email || ''),
+        password: String(req.body?.password || ''),
+        displayName: String(req.body?.displayName || ''),
+      },
+      'team'
+    );
     res.json({ profile });
   } catch (err) {
     res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
@@ -492,18 +524,31 @@ app.delete('/api/users/:id', requireAdmin, async (req: GeosurveyAuthenticatedReq
   res.json({ ok: true });
 });
 
-app.get('/api/questionnaires/counts', requireApproved, async (_req, res) => {
-  res.json(await countQuestionnairesByProject());
+app.get('/api/questionnaires/counts', requireApproved, async (req: GeosurveyAuthenticatedRequest, res) => {
+  const me = req.geosurveySession!.user;
+  const counts = await countQuestionnairesByProject();
+  res.json(
+    me.role === 'team'
+      ? Object.fromEntries(Object.entries(counts).filter(([id]) => me.projectIds.includes(id)))
+      : counts
+  );
 });
 
-app.get('/api/questionnaires', requireApproved, async (req, res) => {
+app.get('/api/questionnaires', requireApproved, async (req: GeosurveyAuthenticatedRequest, res) => {
   if (req.query.ids) {
     const ids = [...new Set(String(req.query.ids).split(',').map((id) => id.trim()).filter(Boolean))];
     res.json({ items: await listQuestionnairesByIds(ids) });
     return;
   }
   const projectId = req.query.projectId ? String(req.query.projectId) : undefined;
-  res.json({ items: await listQuestionnaires(projectId) });
+  const me = req.geosurveySession!.user;
+  const items = await listQuestionnaires(projectId);
+  res.json({
+    items:
+      me.role === 'team'
+        ? items.filter((item) => me.projectIds.includes(String(item.projectId || 'project_20612601105')))
+        : items,
+  });
 });
 
 app.post('/api/questionnaires', requireAdmin, async (req, res) => {

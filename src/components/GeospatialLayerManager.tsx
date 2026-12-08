@@ -446,14 +446,14 @@ export const GeospatialLayerManager: React.FC<Props> = ({
             </div>
             <div className="min-w-0">
               <h2 className="font-semibold text-gray-800 text-sm truncate">Manage Map Layers</h2>
-              <p className="text-[10px] text-gray-500 truncate">Symbology, labels, attribute table & boundary assignment</p>
+              <p className="text-[11px] text-gray-500 truncate">Pick a layer to change how it looks and is used</p>
             </div>
           </div>
           <button type="button" onClick={onClose} className="p-1 hover:bg-gray-200 rounded-full transition-colors text-gray-500 shrink-0 ml-2" aria-label="Close layer manager"><X size={20} /></button>
         </header>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <aside className="max-h-64 sm:max-h-72 shrink-0 overflow-y-auto border-b border-slate-200 p-3 bg-slate-50/50">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">Project layers ({managedLayers.length})</p>
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">Project layers ({managedLayers.length})</p>
             <div className="space-y-1">
               {managedLayers.map((item) => {
                 return (
@@ -463,20 +463,10 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                       <span className="h-3.5 w-3.5 shrink-0 rounded-sm border" style={{ backgroundColor: (styles[item.key]?.opacity ?? DEFAULT_MAP_LAYER_STYLE.opacity) === 0 ? 'transparent' : (styles[item.key]?.fillColor || DEFAULT_MAP_LAYER_STYLE.fillColor), borderColor: styles[item.key]?.boundaryColor || DEFAULT_MAP_LAYER_STYLE.boundaryColor, borderWidth: `${Math.max(1, Number(styles[item.key]?.borderWidth ?? DEFAULT_MAP_LAYER_STYLE.borderWidth ?? 2))}px`, opacity: 1 }} />
                       <span className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-800">{item.name}</span>
                     </span>
-                    <span className="block pl-5 text-[10px] text-slate-500">{item.kind === 'zone' ? 'Boundary SHP' : 'Map feature layer'} · {item.count.toLocaleString()} records</span>
+                    <span className="block pl-5 text-[11px] text-slate-500">{item.kind === 'zone' ? 'Boundary SHP' : 'Map feature layer'} · {item.count.toLocaleString()} records</span>
                   </button>
-                  <label title="Show or hide this layer for everyone on the project map" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[9px] font-medium text-slate-600">
-                    <input type="checkbox" checked={styles[item.key]?.visible !== false} disabled={busy} onChange={(event) => changeLayerStyle(item.key, { visible: event.target.checked })} />Map
-                  </label>
-                  {activeSurveyKeys.includes(item.surveyKey) && <select aria-label={`${item.name} survey popup actions`} title="Actions available from this layer's map popup" value={layerActions[item.surveyKey] || 'both'} disabled={busy || savingSurveyLayer} onChange={(event) => void changeSurveyLayerAction(item.surveyKey, event.target.value as SurveyLayerAction)} className="max-w-28 rounded border border-emerald-200 bg-white px-1.5 py-1 text-[9px] text-slate-700 disabled:opacity-50">
-                    <option value="edit">Edit attributes</option>
-                    <option value="questionnaire">Questionnaire survey</option>
-                    <option value="both">Both</option>
-                  </select>}
-                  {item.isPolygon && <label title="Use this polygon layer to assign enumerator boundaries" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[9px] font-medium text-sky-800"><input type="checkbox" checked={assignmentLayerId === item.key || assignmentLayerId === item.id} disabled={busy} onChange={() => void onAssignmentLayerChanged(assignmentLayerId === item.key || assignmentLayerId === item.id ? null : (item.kind === 'zone' ? item.id : item.key), item.kind === 'zone' ? null : (item.fields[0] || null))} />Boundary assign</label>}
-                  {item.kind === 'feature' && assignmentLayerId === item.key && <select aria-label={`${item.name} boundary assignment field`} title="Attribute used to assign boundary areas" value={assignmentField || ''} onChange={(event) => void onAssignmentLayerChanged(item.key, event.target.value || null)} className="max-w-24 rounded border border-sky-200 bg-white px-1 py-1 text-[9px] text-sky-900">{item.fields.map((field) => <option key={field} value={field}>{field}</option>)}</select>}
-                  <label title="Allow enumerators to select this layer for questionnaire surveys" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[9px] font-medium text-emerald-800">
-                    <input type="checkbox" checked={activeSurveyKeys.includes(item.surveyKey)} disabled={busy || savingSurveyLayer} onChange={() => void toggleSurveyLayer(item.surveyKey)} />Survey
+                  <label title="Show or hide this layer for everyone on the project map" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-slate-600">
+                    <input type="checkbox" checked={styles[item.key]?.visible !== false} disabled={busy} onChange={(event) => changeLayerStyle(item.key, { visible: event.target.checked })} />Show
                   </label>
                   <button type="button" title={`Delete ${item.name}`} aria-label={`Delete ${item.name}`} disabled={busy} onClick={() => void removeLayer(item)} className="shrink-0 rounded p-1.5 text-red-600 hover:bg-red-50 disabled:opacity-40"><Trash2 size={14} /></button>
                 </div>
@@ -489,24 +479,37 @@ export const GeospatialLayerManager: React.FC<Props> = ({
             <main className="min-h-0 flex-1 overflow-y-auto p-3">
               {error && <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</div>}
               {busy && <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-red-100"><div className="h-full w-1/3 animate-pulse rounded-full bg-red-500" /></div>}
+              <section className="mb-4 flex flex-col items-start gap-2 rounded-xl border border-slate-200 p-3">
+                <h3 className="text-sm font-bold text-slate-800">How this layer is used</h3>
+                  {activeSurveyKeys.includes(selected.surveyKey) && <select aria-label={`${selected.name} survey popup actions`} title="Actions available from this layer's map popup" value={layerActions[selected.surveyKey] || 'both'} disabled={busy || savingSurveyLayer} onChange={(event) => void changeSurveyLayerAction(selected.surveyKey, event.target.value as SurveyLayerAction)} className="rounded border border-emerald-200 bg-white px-1.5 py-1 text-xs text-slate-700 disabled:opacity-50">
+                    <option value="edit">Edit attributes</option>
+                    <option value="questionnaire">Questionnaire survey</option>
+                    <option value="both">Both</option>
+                  </select>}
+                  {selected.isPolygon && <label title="Use this polygon layer to assign enumerator boundaries" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-sky-800"><input type="checkbox" checked={assignmentLayerId === selected.key || assignmentLayerId === selected.id} disabled={busy} onChange={() => void onAssignmentLayerChanged(assignmentLayerId === selected.key || assignmentLayerId === selected.id ? null : (selected.kind === 'zone' ? selected.id : selected.key), selected.kind === 'zone' ? null : (selected.fields[0] || null))} />Use for work areas</label>}
+                  {selected.kind === 'feature' && assignmentLayerId === selected.key && <select aria-label={`${selected.name} boundary assignment field`} title="Attribute used to assign boundary areas" value={assignmentField || ''} onChange={(event) => void onAssignmentLayerChanged(selected.key, event.target.value || null)} className="rounded border border-sky-200 bg-white px-1 py-1 text-xs text-sky-900">{selected.fields.map((field) => <option key={field} value={field}>{field}</option>)}</select>}
+                  <label title="Allow enumerators to select this layer for questionnaire surveys" className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-emerald-800">
+                    <input type="checkbox" checked={activeSurveyKeys.includes(selected.surveyKey)} disabled={busy || savingSurveyLayer} onChange={() => void toggleSurveyLayer(selected.surveyKey)} />Enumerators can survey this layer
+                  </label>
+              </section>
               {activeSurveyKeys.includes(selected.surveyKey) && <section className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
-                <label className="block text-[10px] font-bold uppercase tracking-wide text-emerald-900" htmlFor="layer-questionnaire">Questionnaire for this layer</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-emerald-900" htmlFor="layer-questionnaire">Questionnaire for this layer</label>
                 <select id="layer-questionnaire" value={linkedQuestionnaireIds[selected.surveyKey] || ''} disabled={busy || savingSurveyLayer} onChange={(event) => void changeLayerQuestionnaire(selected.surveyKey, event.target.value)} className="mt-2 w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-800 disabled:opacity-50">
                   <option value="">Let enumerator choose</option>
                   {questionnaires.map((questionnaire) => <option key={questionnaire.id} value={questionnaire.id}>{questionnaire.title || questionnaire.id}</option>)}
                 </select>
-                <p className="mt-1 text-[10px] text-slate-500">Choose which active project questionnaire opens from this map layer.</p>
+                <p className="mt-1 text-[11px] text-slate-500">Choose which active project questionnaire opens from this map layer.</p>
               </section>}
               <section className="mb-4 rounded-xl border border-slate-200 p-3">
-                <button type="button" aria-expanded={showLayerManagement} onClick={() => setShowLayerManagement((shown) => !shown)} className="flex w-full items-center gap-2 text-left text-[10px] font-bold uppercase tracking-wide text-slate-600">
+                <button type="button" aria-expanded={showLayerManagement} onClick={() => setShowLayerManagement((shown) => !shown)} className="flex w-full items-center gap-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-600">
                   {showLayerManagement ? <ChevronDown size={14} /> : <ChevronRight size={14} />}Layer management
                 </button>
                 {showLayerManagement && <>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-semibold text-slate-600">Fill color</span>
-                      <label title="Disable fill (transparent interior)" className="inline-flex cursor-pointer items-center gap-1 text-[10px] font-medium text-slate-600">
+                      <span className="text-[11px] font-semibold text-slate-600">Fill color</span>
+                      <label title="Disable fill (transparent interior)" className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-slate-600">
                         <input
                           type="checkbox"
                           checked={style.opacity === 0}
@@ -531,11 +534,11 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    <label className="min-w-0 flex-1 text-[10px] font-semibold text-slate-600">
+                    <label className="min-w-0 flex-1 text-[11px] font-semibold text-slate-600">
                       Boundary / line color
                       <input type="color" value={style.boundaryColor} onChange={(e) => changeStyle({ boundaryColor: e.target.value })} className="mt-1 block h-9 w-full cursor-pointer rounded border border-slate-200 p-1" />
                     </label>
-                    <label title="Boundary or line stroke width in points/pixels (e.g. 1, 1.5, 2, 3 pt)" className="w-20 shrink-0 text-[10px] font-semibold text-slate-600">
+                    <label title="Boundary or line stroke width in points/pixels (e.g. 1, 1.5, 2, 3 pt)" className="w-20 shrink-0 text-[11px] font-semibold text-slate-600">
                       Width (pt)
                       <input
                         aria-label="Boundary or line stroke width"
@@ -555,24 +558,24 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                       />
                     </label>
                   </div>
-                  <label className="text-[10px] font-semibold text-slate-600">Fill opacity · {Math.round(style.opacity * 100)}%<input type="range" min="0" max="1" step="0.05" value={style.opacity} onChange={(e) => changeStyle({ opacity: Number(e.target.value) })} className="mt-2 block w-full" /></label>
-                  <label className="text-[10px] font-semibold text-slate-600">Label field<select value={style.labelField} onChange={(e) => changeStyle({ labelField: e.target.value })} className="mt-1 block w-full rounded-lg border border-slate-200 px-2 py-2 text-xs"><option value="">Use layer default</option>{columns.map((field) => <option key={field} value={field}>{field}</option>)}</select></label>
+                  <label className="text-[11px] font-semibold text-slate-600">Fill opacity · {Math.round(style.opacity * 100)}%<input type="range" min="0" max="1" step="0.05" value={style.opacity} onChange={(e) => changeStyle({ opacity: Number(e.target.value) })} className="mt-2 block w-full" /></label>
+                  <label className="text-[11px] font-semibold text-slate-600">Label field<select value={style.labelField} onChange={(e) => changeStyle({ labelField: e.target.value })} className="mt-1 block w-full rounded-lg border border-slate-200 px-2 py-2 text-xs"><option value="">Use layer default</option>{columns.map((field) => <option key={field} value={field}>{field}</option>)}</select></label>
                   {selected.kind === 'feature' && activeSurveyKeys.includes(selected.surveyKey) && <div className="col-span-2 grid grid-cols-3 gap-2 border-t border-slate-100 pt-2">
-                    {(['pending', 'verified', 'rejected'] as const).map((status) => <label key={status} className="text-[10px] font-semibold capitalize text-slate-600">
+                    {(['pending', 'verified', 'rejected'] as const).map((status) => <label key={status} className="text-[11px] font-semibold capitalize text-slate-600">
                       {status} color
                       <input aria-label={`${selected.name} ${status} status color`} type="color" value={style.statusColors?.[status] || DEFAULT_FEATURE_STATUS_COLORS[status]} onChange={(event) => changeStyle({ statusColors: { ...DEFAULT_FEATURE_STATUS_COLORS, ...(style.statusColors || {}), [status]: event.target.value } })} className="mt-1 block h-8 w-full cursor-pointer rounded border border-slate-200 p-1" />
                     </label>)}
-                    <p className="col-span-3 text-[9px] font-normal text-slate-500">Used for features in this survey-enabled layer.</p>
+                    <p className="col-span-3 text-[11px] font-normal text-slate-500">Used for features in this survey-enabled layer.</p>
                   </div>}
                   <div className="col-span-2 grid grid-cols-[minmax(6.5rem,1fr)_auto_auto_minmax(6rem,auto)] items-center gap-2 border-t border-slate-100 pt-2">
-                    <label className="flex items-center gap-2 whitespace-nowrap text-[10px] font-semibold text-slate-600">
+                    <label className="flex items-center gap-2 whitespace-nowrap text-[11px] font-semibold text-slate-600">
                       <input type="checkbox" checked={style.labelsVisible} onChange={(e) => changeStyle({ labelsVisible: e.target.checked })} />
                       <span>Show labels only from zoom</span>
                       {style.labelsVisible && <input aria-label="Show labels from zoom level" type="number" min="0" max="30" step="1" value={zoomDrafts[labelZoomDraftKey] ?? style.labelsFromZoom} onChange={(e) => setZoomDrafts((current) => ({ ...current, [labelZoomDraftKey]: e.target.value }))} onBlur={() => commitZoomDraft(labelZoomDraftKey, 'labelsFromZoom', style.labelsFromZoom)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} className="h-8 w-14 rounded-lg border border-slate-200 px-2 text-xs font-semibold" />}
                     </label>
-                    <label title="Label text color" className="flex items-center gap-1 text-[9px] text-slate-500">Text<input aria-label="Label text color" type="color" value={style.labelColor} onChange={(e) => changeStyle({ labelColor: e.target.value })} className="h-7 w-8 cursor-pointer rounded border border-slate-200 p-0.5" /></label>
-                    <label title="Label halo color" className="flex items-center gap-1 text-[9px] text-slate-500">Halo<input aria-label="Label halo color" type="color" value={style.haloColor} onChange={(e) => changeStyle({ haloColor: e.target.value })} className="h-7 w-8 cursor-pointer rounded border border-slate-200 p-0.5" /></label>
-                    <label title="Label font size in pixels (e.g. 11, 11.5, 12)" className="flex items-center gap-1 text-[9px] text-slate-600 font-medium">
+                    <label title="Label text color" className="flex items-center gap-1 text-[11px] text-slate-500">Text<input aria-label="Label text color" type="color" value={style.labelColor} onChange={(e) => changeStyle({ labelColor: e.target.value })} className="h-7 w-8 cursor-pointer rounded border border-slate-200 p-0.5" /></label>
+                    <label title="Label halo color" className="flex items-center gap-1 text-[11px] text-slate-500">Halo<input aria-label="Label halo color" type="color" value={style.haloColor} onChange={(e) => changeStyle({ haloColor: e.target.value })} className="h-7 w-8 cursor-pointer rounded border border-slate-200 p-0.5" /></label>
+                    <label title="Label font size in pixels (e.g. 11, 11.5, 12)" className="flex items-center gap-1 text-[11px] text-slate-600 font-medium">
                       Size
                       <div className="flex items-center">
                         <input
@@ -591,24 +594,24 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                           }}
                           className="h-7 w-16 rounded border border-slate-200 px-1.5 py-0.5 text-right font-mono text-xs text-slate-800 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
                         />
-                        <span className="ml-1 text-[9px] text-slate-400">px</span>
+                        <span className="ml-1 text-[11px] text-slate-400">px</span>
                       </div>
                     </label>
                   </div>
                 </div>
-                <p className="mt-2 text-[10px] text-slate-400">Changes apply immediately and sync to enumerator devices.</p>
+                <p className="mt-2 text-[11px] text-slate-400">Changes apply immediately and sync to enumerator devices.</p>
                 </>}
               </section>
               <section>
                 <div className="mb-4 rounded-xl border border-violet-200 bg-violet-50/40 p-3">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <button type="button" aria-expanded={showPopupSettings} onClick={() => setShowPopupSettings((shown) => !shown)} className="flex items-center gap-2 text-left text-[10px] font-bold uppercase tracking-wide text-violet-800">
+                    <button type="button" aria-expanded={showPopupSettings} onClick={() => setShowPopupSettings((shown) => !shown)} className="flex items-center gap-2 text-left text-[11px] font-bold uppercase tracking-wide text-violet-800">
                       {showPopupSettings ? <ChevronDown size={14} /> : <ChevronRight size={14} />}Feature click popup
                     </button>
                     {showPopupSettings && <>
                     <div className="flex shrink-0 gap-1">
-                      <button type="button" onClick={() => changeStyle({ popupHiddenFields: [] })} className="rounded border border-violet-200 bg-white px-2 py-1 text-[9px] font-semibold text-violet-700 hover:bg-violet-100">Show all</button>
-                      <button type="button" onClick={() => changeStyle({ popupHiddenFields: [...popupFields] })} className="rounded border border-violet-200 bg-white px-2 py-1 text-[9px] font-semibold text-violet-700 hover:bg-violet-100">Hide all</button>
+                      <button type="button" onClick={() => changeStyle({ popupHiddenFields: [] })} className="rounded border border-violet-200 bg-white px-2 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100">Show all</button>
+                      <button type="button" onClick={() => changeStyle({ popupHiddenFields: [...popupFields] })} className="rounded border border-violet-200 bg-white px-2 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-100">Hide all</button>
                     </div>
                     </>}
                   </div>
@@ -627,7 +630,7 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                               onChange={(event) => changePopupFieldVisibility(field, event.target.checked)}
                               className="h-3.5 w-3.5 accent-violet-600"
                             />
-                            <span className="truncate text-[10px] font-medium text-slate-600" title={field}>{field}</span>
+                            <span className="truncate text-[11px] font-medium text-slate-600" title={field}>{field}</span>
                             <input
                               type="text"
                               aria-label={`Popup label for ${field}`}
@@ -636,14 +639,14 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                               onBlur={() => commitPopupFieldLabel(field)}
                               onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
                               placeholder={field}
-                              className="h-7 min-w-0 rounded border border-slate-200 px-2 text-[10px] text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
+                              className="h-7 min-w-0 rounded border border-slate-200 px-2 text-[11px] text-slate-800 focus:border-violet-500 focus:outline-none focus:ring-1 focus:ring-violet-500"
                             />
                           </div>
                         );
                       })}
                     </div>
                   ) : (
-                    <p className="rounded-lg border border-violet-100 bg-white p-2 text-[10px] text-slate-400">No attributes found for this layer.</p>
+                    <p className="rounded-lg border border-violet-100 bg-white p-2 text-[11px] text-slate-400">No attributes found for this layer.</p>
                   )}
                   </>}
                 </div>
@@ -653,29 +656,29 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
                     <Download size={15} className="text-sky-700" />
-                    <span className="text-[11px] font-bold uppercase tracking-wide text-sky-900">
+                    <span className="text-[12px] font-bold uppercase tracking-wide text-sky-900">
                       Download Layer Data
                     </span>
                   </div>
-                  <span className="text-[10px] text-slate-500 font-medium">
+                  <span className="text-[11px] text-slate-500 font-medium">
                     {selected.count.toLocaleString()} record(s)
                   </span>
                 </div>
 
-                <p className="text-[10px] text-slate-500 mb-2.5">
+                <p className="text-[11px] text-slate-500 mb-2.5">
                   Export features as a Shapefile ZIP (.shp, .dbf, .shx, .prj) or CSV spreadsheet, filtered by QC status.
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 mb-2.5">
                   <div>
-                    <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                       Status Filter
                     </label>
                     <select
                       value={downloadStatusFilter}
                       disabled={isExporting}
                       onChange={(e) => setDownloadStatusFilter(e.target.value as StatusFilterOption)}
-                      className="w-full h-8 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-medium text-slate-800 focus:border-sky-500 focus:outline-none"
+                      className="w-full h-8 rounded-lg border border-slate-200 bg-white px-2 text-[12px] font-medium text-slate-800 focus:border-sky-500 focus:outline-none"
                     >
                       <option value="all">All statuses</option>
                       <option value="verified">Verified only</option>
@@ -684,14 +687,14 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[9px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                       Format
                     </label>
                     <div className="grid grid-cols-2 gap-1 h-8">
                       <button
                         type="button"
                         onClick={() => setDownloadFormat('shp')}
-                        className={`flex items-center justify-center gap-1 rounded-lg border text-[11px] font-semibold transition ${
+                        className={`flex items-center justify-center gap-1 rounded-lg border text-[12px] font-semibold transition ${
                           downloadFormat === 'shp'
                             ? 'border-sky-500 bg-sky-600 text-white shadow-xs'
                             : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -703,7 +706,7 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => setDownloadFormat('csv')}
-                        className={`flex items-center justify-center gap-1 rounded-lg border text-[11px] font-semibold transition ${
+                        className={`flex items-center justify-center gap-1 rounded-lg border text-[12px] font-semibold transition ${
                           downloadFormat === 'csv'
                             ? 'border-sky-500 bg-sky-600 text-white shadow-xs'
                             : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -739,7 +742,7 @@ export const GeospatialLayerManager: React.FC<Props> = ({
 
                 {exportNotice && (
                   <div
-                    className={`mt-2 rounded-lg px-2.5 py-1.5 text-[10px] font-medium flex items-center justify-between ${
+                    className={`mt-2 rounded-lg px-2.5 py-1.5 text-[11px] font-medium flex items-center justify-between ${
                       exportNotice.type === 'success'
                         ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                         : 'bg-red-100 text-red-800 border border-red-200'
@@ -769,8 +772,8 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                       {showAttributeTable ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                     </span>
                     <span className="min-w-0 truncate">
-                      <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-700">Attribute table</span>
-                      <span className="block text-[10px] text-slate-400">
+                      <span className="block text-[12px] font-bold uppercase tracking-wide text-slate-700">Attribute table</span>
+                      <span className="block text-[11px] text-slate-400">
                         {rows.length.toLocaleString()} record(s) · {showAttributeTable ? (showAllRows ? 'All' : 'Top 5') : 'Click to expand'}
                       </span>
                     </span>
@@ -788,7 +791,7 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                           setShowAllRows(false);
                         }}
                         placeholder="Search attributes..."
-                        className="h-7 w-full rounded-md border border-slate-200 bg-slate-50/70 pl-7 pr-6 text-[11px] text-slate-800 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                        className="h-7 w-full rounded-md border border-slate-200 bg-slate-50/70 pl-7 pr-6 text-[12px] text-slate-800 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500"
                       />
                       {attributeSearchQuery && (
                         <button
@@ -809,7 +812,7 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                     <div className="max-h-[26vh] overflow-auto rounded-xl border border-slate-200 bg-white">
                       {filteredRows.length > 0 ? (
                         <>
-                          <table className="min-w-full text-[10px]">
+                          <table className="min-w-full text-[11px]">
                             <thead className="sticky top-0 z-10 bg-slate-50 shadow-sm">
                               <tr>
                                 <th className="w-8 px-2 py-1.5 text-center font-bold text-slate-400">#</th>
@@ -817,7 +820,7 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                                   <th key={field} className="whitespace-nowrap px-2 py-1.5 text-left font-bold text-slate-600">
                                     <div>{field}</div>
                                     {selected && activeSurveyKeys.includes(selected.surveyKey) && (
-                                      <label title={`Include ${field} in the linked questionnaire response`} className="mt-1 flex items-center gap-1 text-[9px] font-medium text-emerald-700">
+                                      <label title={`Include ${field} in the linked questionnaire response`} className="mt-1 flex items-center gap-1 text-[11px] font-medium text-emerald-700">
                                         <input
                                           type="checkbox"
                                           checked={(linkedQuestionFields[selected.surveyKey] || []).includes(field)}
@@ -834,7 +837,7 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                             <tbody>
                               {(showAllRows ? filteredRows : filteredRows.slice(0, 5)).map((row, idx) => (
                                 <tr key={row.id} className="border-t border-slate-100 hover:bg-slate-50/60">
-                                  <td className="px-2 py-1 text-center font-mono text-[9px] text-slate-400">{idx + 1}</td>
+                                  <td className="px-2 py-1 text-center font-mono text-[11px] text-slate-400">{idx + 1}</td>
                                   {columns.map((field) => (
                                     <td key={field} className="max-w-48 truncate whitespace-nowrap px-2 py-1 text-slate-700">
                                       {row.properties[field] == null ? '' : String(row.properties[field])}
@@ -846,7 +849,7 @@ export const GeospatialLayerManager: React.FC<Props> = ({
                           </table>
 
                           {filteredRows.length > 5 && (
-                            <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-1.5 text-[10px] text-slate-500">
+                            <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-3 py-1.5 text-[11px] text-slate-500">
                               <span>
                                 Showing {showAllRows ? filteredRows.length : 5} of {filteredRows.length.toLocaleString()} matching row(s)
                               </span>

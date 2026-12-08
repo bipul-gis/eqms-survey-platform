@@ -524,7 +524,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
         <section>
           <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Status</label>
           {!isNewFeature && (
-            <p className="text-[10px] text-gray-500 mb-2 leading-snug">
+            <p className="text-[11px] text-gray-500 mb-2 leading-snug">
               Attribute edits default to <span className="font-semibold text-green-700">Verified</span>. You can choose Pending or Rejected before saving.
             </p>
           )}
@@ -565,7 +565,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddAttr((prev) => !prev)}
-                className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                className="text-[12px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
               >
                 <Plus size={12} /> Add Field
               </button>
@@ -574,8 +574,8 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
 
           {layerStyle && <div className="mb-3 flex items-center gap-2 rounded-lg border border-gray-100 bg-gray-50 px-2.5 py-2">
             <span className="h-5 w-5 shrink-0 rounded border" style={{ backgroundColor: normalizeEditorHex(editorStyle.fillColor, DEFAULT_MAP_LAYER_STYLE.fillColor), borderColor: normalizeEditorHex(editorStyle.boundaryColor, DEFAULT_MAP_LAYER_STYLE.boundaryColor), opacity: editorStyle.opacity }} />
-            <span className="text-[10px] text-gray-600">Layer symbology</span>
-            <span className="ml-auto flex items-center gap-1 text-[9px] text-gray-500"><i className="h-2.5 w-2.5 rounded-full border" style={{ backgroundColor: normalizeEditorHex(editorStyle.labelColor, DEFAULT_MAP_LAYER_STYLE.labelColor) }} />Label <i className="ml-1 h-2.5 w-2.5 rounded-full border" style={{ backgroundColor: normalizeEditorHex(editorStyle.haloColor, DEFAULT_MAP_LAYER_STYLE.haloColor) }} />Halo</span>
+            <span className="text-[11px] text-gray-600">Layer symbology</span>
+            <span className="ml-auto flex items-center gap-1 text-[11px] text-gray-500"><i className="h-2.5 w-2.5 rounded-full border" style={{ backgroundColor: normalizeEditorHex(editorStyle.labelColor, DEFAULT_MAP_LAYER_STYLE.labelColor) }} />Label <i className="ml-1 h-2.5 w-2.5 rounded-full border" style={{ backgroundColor: normalizeEditorHex(editorStyle.haloColor, DEFAULT_MAP_LAYER_STYLE.haloColor) }} />Halo</span>
           </div>}
 
           {showAddAttr && (
@@ -618,7 +618,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
                 return (
                   <div key={key} className="flex gap-2 items-start">
                     <div className="flex-1 space-y-2">
-                      <p className="text-[10px] text-gray-400 font-medium ml-1 mb-0.5">
+                      <p className="text-[11px] text-gray-400 font-medium ml-1 mb-0.5">
                         {key} <span className="text-red-500">*</span>
                       </p>
                       <select
@@ -653,7 +653,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
                 return (
                   <div key={key} className="flex gap-2 items-start">
                     <div className="flex-1 space-y-2">
-                      <p className="text-[10px] text-gray-400 font-medium ml-1 mb-0.5">
+                      <p className="text-[11px] text-gray-400 font-medium ml-1 mb-0.5">
                         {key} <span className="text-red-500">*</span>
                       </p>
                       <select
@@ -704,7 +704,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
                 return (
                   <div key={key} className="flex gap-2 items-start">
                     <div className="flex-1 space-y-2">
-                      <p className="text-[10px] text-gray-400 font-medium ml-1 mb-0.5">
+                      <p className="text-[11px] text-gray-400 font-medium ml-1 mb-0.5">
                         {key} <span className="text-red-500">*</span>
                       </p>
                       <select
@@ -753,7 +753,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
                 return (
                   <div key={key} className="flex gap-2 items-start">
                     <div className="flex-1 space-y-2">
-                      <p className="text-[10px] text-gray-400 font-medium ml-1 mb-0.5">
+                      <p className="text-[11px] text-gray-400 font-medium ml-1 mb-0.5">
                         {key} <span className="text-red-500">*</span>
                       </p>
                       <select
@@ -778,7 +778,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
                 return (
                   <div key={key} className="flex gap-2 items-start">
                     <div className="flex-1 space-y-2">
-                      <p className="text-[10px] text-gray-400 font-medium ml-1 mb-0.5">
+                      <p className="text-[11px] text-gray-400 font-medium ml-1 mb-0.5">
                         {key} <span className="text-red-500">*</span>
                       </p>
                       <select
@@ -803,7 +803,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
                 return (
                   <div key={key} className="flex gap-2 items-start">
                     <div className="flex-1 space-y-2">
-                      <p className="text-[10px] text-gray-400 font-medium ml-1 mb-0.5">
+                      <p className="text-[11px] text-gray-400 font-medium ml-1 mb-0.5">
                         {key} <span className="text-red-500">*</span>
                       </p>
                       <select
@@ -826,12 +826,12 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
               return (
                 <div key={key} className="flex gap-2 items-center">
                   <div className="flex-1">
-                    <p className="text-[10px] text-gray-400 font-medium ml-1 mb-0.5 flex items-center gap-1">
+                    <p className="text-[11px] text-gray-400 font-medium ml-1 mb-0.5 flex items-center gap-1">
                       {displayLabel}
                       {!isReadOnly && !isGeneric && !(key === 'Ownership' && selectedCategory !== 'Health Facilities') && (
                         <span className="text-red-500">*</span>
                       )}
-                      {isReadOnly && <span className="text-gray-300 text-[8px]">🔒</span>}
+                      {isReadOnly && <span className="text-gray-300 text-[11px]">🔒</span>}
                     </p>
                     <input
                       type="text"
@@ -859,12 +859,12 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
               );
             })}
           </div>
-          <p className="text-[10px] text-amber-600 mt-2">
+          <p className="text-[11px] text-amber-600 mt-2">
             🔒 = Read-only field. You can edit other values only.
           </p>
         </section>
 
-        <section className="pt-4 text-[10px] text-gray-400 space-y-1">
+        <section className="pt-4 text-[11px] text-gray-400 space-y-1">
           <div className="flex items-center gap-1">
             <User size={10} /> 
             <span>Last updated by: {feature.updatedBy || 'System'}</span>
@@ -896,7 +896,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
       <div className="p-4 border-t border-gray-100 bg-gray-50 flex gap-2">
         {!isAdmin && canDeleteFeature && (
           <div className="flex-1">
-            <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">
               Rejection Remarks (Required)
             </label>
             <input
@@ -910,7 +910,7 @@ export const FeatureEditor: React.FC<FeatureEditorProps> = ({
         )}
         {isAdmin && canDeleteFeature && (
           <div className="flex-1">
-            <label className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">
+            <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1 block">
               Rejection Remarks (Required)
             </label>
             <input

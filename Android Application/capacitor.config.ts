@@ -71,6 +71,11 @@ const config: CapacitorConfig = {
       // dialog. Keep them honest because the Play Store / Google
       // Play Protect both inspect them.
       permissions: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION']
+    },
+    // The bundled app runs at https://localhost. WebView fetch from that
+    // origin never reaches the live API. Native HTTP bypasses that block.
+    CapacitorHttp: {
+      enabled: true
     }
   }
 };

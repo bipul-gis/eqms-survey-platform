@@ -409,11 +409,18 @@ const CopyFromProjectModal: React.FC<{
       try {
         setLoading(true);
         setError(null);
-        const [activeProjects, misProjects, qResult] = await Promise.all([
+        const [activeProjects, qResult] = await Promise.all([
           listProjects().catch(() => [] as Project[]),
-          searchMisProjects().catch(() => [] as Project[]),
           geosurveyApi.listQuestionnaires()
         ]);
+        // The full MIS catalog is slow, so only fetch it when a source project
+        // is no longer in the GeoSurvey list and its name is otherwise unknown.
+        const known = new Set(activeProjects.map((p) => p.id));
+        const needsMis = (qResult.items as unknown as Questionnaire[]).some((q) => {
+          const pid = q.projectId || DEFAULT_PROJECT_ID;
+          return pid !== currentProjectId && !known.has(pid);
+        });
+        const misProjects = needsMis ? await searchMisProjects().catch(() => [] as Project[]) : [];
         if (cancelled) return;
 
         const nameById = new Map<string, Project>();
@@ -652,13 +659,15 @@ interface QuestionnaireManagerProps {
    */
   project?: Project | null;
   onClose: () => void;
+  /** Shared admin header, shown above the list view only (not while editing). */
+  appHeader?: React.ReactNode;
   onSelectQuestionnaire?: (questionnaire: Questionnaire) => void;
 }
 
 export const QuestionnaireManager: React.FC<QuestionnaireManagerProps> = ({
   project,
-  onClose,
-  onSelectQuestionnaire
+  onSelectQuestionnaire,
+  appHeader
 }) => {
   const scopeProjectId = project?.id;
   const [questionnaires, setQuestionnaires] = useState<Questionnaire[]>([]);
@@ -668,6 +677,8 @@ export const QuestionnaireManager: React.FC<QuestionnaireManagerProps> = ({
   const [viewingResponses, setViewingResponses] = useState<Questionnaire | null>(null);
   const [search, setSearch] = useState('');
   const [copyFromOpen, setCopyFromOpen] = useState(false);
+  /** Copying is only offered when another project actually has a questionnaire. */
+  const [canCopy, setCanCopy] = useState(false);
 
   const fetchQuestionnaires = async () => {
     try {
@@ -676,6 +687,9 @@ export const QuestionnaireManager: React.FC<QuestionnaireManagerProps> = ({
       const result = await geosurveyApi.listQuestionnaires();
       const list = result.items as unknown as Questionnaire[];
       list.sort((a, b) => toMillis(b.updatedAt) - toMillis(a.updatedAt));
+      setCanCopy(
+        Boolean(scopeProjectId) && list.some((it) => (it.projectId || DEFAULT_PROJECT_ID) !== scopeProjectId)
+      );
       const filtered = scopeProjectId
         ? list.filter((it) => {
             const pid = it.projectId || DEFAULT_PROJECT_ID;
@@ -887,24 +901,23 @@ export const QuestionnaireManager: React.FC<QuestionnaireManagerProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-[1005] bg-slate-50 flex flex-col pt-[env(safe-area-inset-top,0px)]">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-            <FileText className="text-blue-600" size={20} />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900">Questionnaire Builder</h1>
-            <p className="text-xs text-slate-500">
-              {project
-                ? `Project · ${project.name}${project.code ? ` (${project.code})` : ''}`
-                : 'Design, configure, and publish field surveys'}
-            </p>
-          </div>
+    <div className="fixed inset-0 z-[1005] bg-slate-50 flex flex-col">
+      {appHeader}
+
+      {/* Toolbar */}
+      <div className="bg-white border-b border-slate-200 px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="relative min-w-0 flex-1 basis-56 max-w-xl">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search questionnaires by title, description, or version…"
+            className="w-full pl-10 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+          />
         </div>
         <div className="flex items-center gap-2">
-          {scopeProjectId && (
+          {canCopy && (
             <button
               type="button"
               onClick={() => setCopyFromOpen(true)}
@@ -922,27 +935,6 @@ export const QuestionnaireManager: React.FC<QuestionnaireManagerProps> = ({
             <Plus size={16} />
             New Questionnaire
           </button>
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-500 hover:bg-slate-100 rounded-lg transition-colors"
-            title="Close"
-          >
-            <X size={20} />
-          </button>
-        </div>
-      </header>
-
-      {/* Search bar */}
-      <div className="bg-white border-b border-slate-200 px-6 py-3">
-        <div className="relative max-w-xl">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search questionnaires by title, description, or version…"
-            className="w-full pl-10 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-          />
         </div>
       </div>
 
@@ -974,11 +966,23 @@ export const QuestionnaireManager: React.FC<QuestionnaireManagerProps> = ({
             <p className="text-sm">
               {questionnaires.length === 0
                 ? scopeProjectId
-                  ? 'Create a new survey, or copy one from another project.'
+                  ? canCopy
+                    ? 'Create a new survey, or copy one from another project.'
+                    : 'Create your first survey for this project.'
                   : 'Click "New Questionnaire" to start building your first survey.'
                 : 'Try a different search term.'}
             </p>
-            {questionnaires.length === 0 && scopeProjectId && (
+            {questionnaires.length === 0 && (
+              <button
+                type="button"
+                onClick={() => setEditing('new')}
+                className="mx-auto mt-4 mb-1 flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              >
+                <Plus size={16} />
+                Create first questionnaire
+              </button>
+            )}
+            {questionnaires.length === 0 && canCopy && (
               <button
                 type="button"
                 onClick={() => setCopyFromOpen(true)}
@@ -1000,7 +1004,7 @@ export const QuestionnaireManager: React.FC<QuestionnaireManagerProps> = ({
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <h3 className="font-bold text-slate-900 leading-tight">{q.title}</h3>
                     <span
-                      className={`shrink-0 text-[10px] font-bold uppercase px-2 py-1 rounded-full ${
+                      className={`shrink-0 text-[11px] font-bold uppercase px-2 py-1 rounded-full ${
                         q.isActive
                           ? 'bg-green-100 text-green-700'
                           : 'bg-slate-100 text-slate-500'
@@ -1023,7 +1027,7 @@ export const QuestionnaireManager: React.FC<QuestionnaireManagerProps> = ({
                       </>
                     )}
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-1.5">
+                  <div className="text-[11px] text-slate-400 mt-1.5">
                     Updated {formatTimestamp(q.updatedAt)}
                 </div>
                 </div>
@@ -1728,7 +1732,7 @@ const QuestionnaireBuilder: React.FC<QuestionnaireBuilderProps> = ({
           <Eye size={16} /> Preview
         </button>
         {savedAt !== null && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
+          <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
             <CheckCircle size={12} /> Saved · just now
           </span>
         )}
@@ -1808,7 +1812,7 @@ const QuestionnaireBuilder: React.FC<QuestionnaireBuilderProps> = ({
                 <def.Icon size={16} className="text-slate-500 group-hover:text-blue-600 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-semibold leading-tight truncate">{def.label}</div>
-                  <div className="text-[10px] text-slate-400 group-hover:text-blue-500 truncate">
+                  <div className="text-[11px] text-slate-400 group-hover:text-blue-500 truncate">
                     {def.hint}
                   </div>
                 </div>
@@ -1828,13 +1832,13 @@ const QuestionnaireBuilder: React.FC<QuestionnaireBuilderProps> = ({
               </span>
               <div className="flex items-center gap-2">
                 {bulkLogicQuestions.length > 0 && (
-                  <button type="button" onClick={() => { setBulkLogicQuestionIds(new Set()); setBulkLogicAppliedCount(0); }} className="text-[11px] font-semibold text-blue-700 hover:text-blue-900">Clear</button>
+                  <button type="button" onClick={() => { setBulkLogicQuestionIds(new Set()); setBulkLogicAppliedCount(0); }} className="text-[12px] font-semibold text-blue-700 hover:text-blue-900">Clear</button>
                 )}
                 <button
                   type="button"
                   disabled={!bulkLogicModeActive}
                   onClick={openBulkLogicEditor}
-                  className="rounded bg-blue-600 px-2.5 py-1.5 text-[11px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded bg-blue-600 px-2.5 py-1.5 text-[12px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {showBulkLogicEditor ? 'Close shared logic' : 'Apply shared logic'}
                 </button>
@@ -1855,7 +1859,7 @@ const QuestionnaireBuilder: React.FC<QuestionnaireBuilderProps> = ({
                   }}
                 />
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[12px] text-slate-500">
                     {bulkLogicAppliedCount > 0
                       ? `Applied to ${bulkLogicAppliedCount} selected questions.`
                       : `${bulkLogicQuestions.length} questions will receive this rule.`}
@@ -1881,7 +1885,7 @@ const QuestionnaireBuilder: React.FC<QuestionnaireBuilderProps> = ({
               <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                 Conclusion
               </div>
-              <p className="text-[11px] text-slate-500 mb-3">
+              <p className="text-[12px] text-slate-500 mb-3">
                 Shown after the last question (before submission GPS if enabled). Use for thank-you
                 text, reminders, or contact details.
               </p>
@@ -2043,7 +2047,7 @@ const QuestionnaireBuilder: React.FC<QuestionnaireBuilderProps> = ({
                 {rightTab === 'logic' && (
                   bulkLogicModeActive ? (
                     <div className="space-y-3">
-                      <div className="rounded border border-blue-200 bg-blue-50 p-2 text-[11px] text-blue-900">
+                      <div className="rounded border border-blue-200 bg-blue-50 p-2 text-[12px] text-blue-900">
                         Editing one shared display rule for {bulkLogicQuestions.length} selected questions.
                       </div>
                       <LogicPanel
@@ -2062,7 +2066,7 @@ const QuestionnaireBuilder: React.FC<QuestionnaireBuilderProps> = ({
                           Apply logic to {bulkLogicQuestions.length} selected questions
                         </button>
                         {bulkLogicAppliedCount > 0 && (
-                          <p className="mt-1.5 text-center text-[10px] font-medium text-emerald-700">
+                          <p className="mt-1.5 text-center text-[11px] font-medium text-emerald-700">
                             Applied to {bulkLogicAppliedCount} questions.
                           </p>
                         )}
@@ -2220,7 +2224,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
           />
         )}
         <span
-          className={`text-[10px] font-bold uppercase tracking-wider ${
+          className={`text-[11px] font-bold uppercase tracking-wider ${
             isSection ? 'text-indigo-800' : isChild ? 'text-blue-600' : 'text-slate-500'
           }`}
         >
@@ -2231,22 +2235,22 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
               : `Q ${displayLabel}`}
         </span>
         {typeDef && (
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
             <typeDef.Icon size={11} />
             {typeDef.label}
           </span>
         )}
         {question.required && (
-          <span className="text-[10px] font-bold text-red-600">Required</span>
+          <span className="text-[11px] font-bold text-red-600">Required</span>
         )}
         {question.logic?.enabled && question.logic.conditions.length > 0 && (
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded">
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded">
             <Filter size={10} /> Logic
           </span>
         )}
         {question.defaultValueRules && question.defaultValueRules.length > 0 && (
           <span
-            className="flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded"
+            className="flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded"
             title={`${question.defaultValueRules.length} default-value rule${question.defaultValueRules.length === 1 ? '' : 's'}`}
           >
             <Lock size={10} /> Auto
@@ -2304,7 +2308,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
                   className="absolute right-0 top-7 z-20 w-64 max-h-64 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-lg p-1.5"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-2 py-1">
+                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-2 py-1">
                     Move under…
                   </div>
                   {eligibleParents.map((p) => (
@@ -2365,7 +2369,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
             (isSection ? 'Untitled section' : 'Untitled question')}
         </div>
         {question.featureAttributeLink && (
-          <div className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[9px] font-semibold text-indigo-700">
+          <div className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
             <Link2 size={11} /> Auto-fill: {question.featureAttributeLink.layerKey.replace(/^(feature|zone):/, '')} · {question.featureAttributeLink.field}
           </div>
         )}
@@ -2430,11 +2434,11 @@ const QuestionPreviewMini: React.FC<{ question: Question }> = ({ question }) => 
         <div className="flex gap-1.5">
           <div className={`${inputClass} flex-1 text-xs flex items-center justify-between`}>
             <span>0</span>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400">Years</span>
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">Years</span>
           </div>
           <div className={`${inputClass} flex-1 text-xs flex items-center justify-between`}>
             <span>0</span>
-            <span className="text-[10px] uppercase tracking-wider text-slate-400">Months</span>
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">Months</span>
           </div>
         </div>
       );
@@ -2475,11 +2479,11 @@ const QuestionPreviewMini: React.FC<{ question: Question }> = ({ question }) => 
       return (
         <div className={`${inputClass} flex flex-wrap gap-1`}>
           {opts.slice(0, 3).map((o) => (
-            <span key={o.id} className="text-[10px] bg-white border border-slate-200 rounded px-1.5 py-0.5">
+            <span key={o.id} className="text-[11px] bg-white border border-slate-200 rounded px-1.5 py-0.5">
               {formatAdminLocalizedText(o.label, o.labelTranslations)}
             </span>
           ))}
-          {opts.length > 3 && <span className="text-[10px]">+{opts.length - 3}</span>}
+          {opts.length > 3 && <span className="text-[11px]">+{opts.length - 3}</span>}
         </div>
       );
     case 'radio':
@@ -2533,7 +2537,7 @@ const QuestionPreviewMini: React.FC<{ question: Question }> = ({ question }) => 
         <div className={`${inputClass} flex items-center gap-2`}>
           <MapPin size={14} />
           <span>Auto-captured GPS</span>
-          <span className="ml-auto text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5">
+          <span className="ml-auto text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5">
             {gpsAccuracyGateEnabled(gps)
               ? `≤ ${gps.accuracyMeters} m · ${gps.stabilizationSeconds} s`
               : `${gps.stabilizationSeconds} s only`}
@@ -2599,7 +2603,7 @@ const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode 
   <div className="mb-4">
     <label className="block text-xs font-semibold text-slate-700 mb-1">{label}</label>
     {children}
-    {hint && <p className="text-[10px] text-slate-400 mt-1">{hint}</p>}
+    {hint && <p className="text-[11px] text-slate-400 mt-1">{hint}</p>}
   </div>
 );
 
@@ -2630,7 +2634,7 @@ const PropertiesPanel: React.FC<{
             </option>
           ))}
         </select>
-        <p className="text-[10px] text-slate-400 mt-1">{typeDef?.hint}</p>
+        <p className="text-[11px] text-slate-400 mt-1">{typeDef?.hint}</p>
       </Field>
 
       <Field label="Question Prompt">
@@ -2639,7 +2643,7 @@ const PropertiesPanel: React.FC<{
           const languageLabel = language === 'en' ? 'English' : 'Bangla';
           return (
             <label key={language} className="block mb-2 last:mb-0">
-              <span className="block text-[10px] font-semibold text-slate-500 mb-1">
+              <span className="block text-[11px] font-semibold text-slate-500 mb-1">
                 {languageLabel}
               </span>
               <textarea
@@ -2732,12 +2736,12 @@ const PropertiesPanel: React.FC<{
               ))}
             </select>
             {countCandidates.length === 0 && (
-              <p className="mt-1 text-[10px] text-amber-700">Add a count question before this section. Use a number, scale, computed, numeric text, rating, select, or radio question.</p>
+              <p className="mt-1 text-[11px] text-amber-700">Add a count question before this section. Use a number, scale, computed, numeric text, rating, select, or radio question.</p>
             )}
             {question.repeatSection?.countQuestionId ? (
-              <p className="mt-1 text-[10px] text-slate-500">The linked response is treated as a whole number, capped at 100 repeats.</p>
+              <p className="mt-1 text-[11px] text-slate-500">The linked response is treated as a whole number, capped at 100 repeats.</p>
             ) : (
-              <p className="mt-1 text-[10px] text-slate-500">Select a count question above to activate this set. The repeatable-question list is available now.</p>
+              <p className="mt-1 text-[11px] text-slate-500">Select a count question above to activate this set. The repeatable-question list is available now.</p>
             )}
             <input
               type="search"
@@ -2749,7 +2753,7 @@ const PropertiesPanel: React.FC<{
             />
             <div className="mt-1 max-h-56 overflow-y-auto rounded-md border border-slate-200 bg-white">
               {memberCandidates.length === 0 ? (
-                <p className="px-2.5 py-2 text-[11px] text-slate-400">No matching questions available.</p>
+                <p className="px-2.5 py-2 text-[12px] text-slate-400">No matching questions available.</p>
               ) : memberCandidates.map((candidate) => (
                     <label key={candidate.id} className="flex cursor-pointer items-start gap-2 border-b border-slate-100 px-2.5 py-2 last:border-b-0 hover:bg-violet-50">
                       <input
@@ -2763,14 +2767,14 @@ const PropertiesPanel: React.FC<{
                         }}
                         className="mt-0.5"
                       />
-                      <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-800">
+                      <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-violet-800">
                         {questionNumbers.get(candidate.id) || '—'}
                       </span>
                       <span className="min-w-0 flex-1 text-xs text-slate-700">{candidate.question || candidate.key || candidate.id}</span>
                     </label>
                   ))}
             </div>
-            <p className="mt-1 text-[10px] text-slate-500">{selectedIds.length} question{selectedIds.length === 1 ? '' : 's'} selected. Add questions from other sections here; their original positions are skipped.</p>
+            <p className="mt-1 text-[11px] text-slate-500">{selectedIds.length} question{selectedIds.length === 1 ? '' : 's'} selected. Add questions from other sections here; their original positions are skipped.</p>
           </Field>
         );
       })()}
@@ -2812,7 +2816,7 @@ const PropertiesPanel: React.FC<{
             {surveyFieldOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
         ) : (
-          <p className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] text-amber-800">No linked attribute headers are selected. Mark a layer as Survey and choose Link on its attribute table column first.</p>
+          <p className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-[12px] text-amber-800">No linked attribute headers are selected. Mark a layer as Survey and choose Link on its attribute table column first.</p>
         )}
       </Field>
 
@@ -2919,10 +2923,10 @@ const ResponseIdQuestionEditor: React.FC<{
 
   return (
     <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/80 p-3 space-y-2">
-      <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+      <div className="text-[12px] font-bold text-slate-700 uppercase tracking-wider">
         Auto Serial ID
       </div>
-      <p className="text-[11px] text-slate-600 leading-relaxed">
+      <p className="text-[12px] text-slate-600 leading-relaxed">
         <span className="font-semibold">Universal rule:</span> ID uses the selected
         survey-type option label as a prefix:{' '}
         <span className="font-mono font-semibold">একক_১</span>,{' '}
@@ -2959,7 +2963,7 @@ const ResponseIdQuestionEditor: React.FC<{
         </select>
       </Field>
       {question.key ? (
-        <p className="text-[10px] font-mono text-slate-400">Field key: {question.key}</p>
+        <p className="text-[11px] font-mono text-slate-400">Field key: {question.key}</p>
       ) : null}
     </div>
   );
@@ -3021,15 +3025,15 @@ const ComputedOperandPicker: React.FC<{
             onClick={() => { onSelect(q.id); setQuery(''); }}
             className="flex w-full items-center gap-2 border-b border-slate-100 px-2.5 py-2 text-left last:border-b-0 hover:bg-violet-50"
           >
-            <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-800">
+            <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-violet-800">
               {questionNumbers.get(q.id) ?? '—'}
             </span>
             <span className="min-w-0 flex-1 truncate text-xs text-slate-700">{q.question || q.key || q.id}</span>
-            {q.key && <span className="max-w-32 truncate font-mono text-[10px] text-slate-400">{q.key}</span>}
+            {q.key && <span className="max-w-32 truncate font-mono text-[11px] text-slate-400">{q.key}</span>}
           </button>
         ))}
       </div>
-      <p className="text-[10px] text-slate-400">{placeholder}</p>
+      <p className="text-[11px] text-slate-400">{placeholder}</p>
     </div>
   );
 };
@@ -3105,12 +3109,12 @@ const ComputedQuestionEditor: React.FC<{
     <div className="mb-4 rounded-md border border-violet-200 bg-violet-50/30 overflow-hidden">
       <div className="px-3 py-2 bg-violet-100/60 border-b border-violet-200 flex items-center gap-2">
         <Sigma size={14} className="text-violet-700" />
-        <span className="text-[11px] font-bold text-violet-800 uppercase tracking-wider">
+        <span className="text-[12px] font-bold text-violet-800 uppercase tracking-wider">
           Computed Formula
         </span>
       </div>
       <div className="p-3 space-y-3">
-        <p className="text-[11px] text-slate-600 leading-snug">
+        <p className="text-[12px] text-slate-600 leading-snug">
           The answer is calculated automatically from other questions. The
           enumerator sees a read-only value that updates as they fill the
           form.
@@ -3130,7 +3134,7 @@ const ComputedQuestionEditor: React.FC<{
               </option>
             ))}
           </select>
-          <p className="text-[10px] text-slate-400 mt-1">
+          <p className="text-[11px] text-slate-400 mt-1">
             {COMPUTED_OPERATIONS.find((o) => o.value === spec.operation)?.hint}
           </p>
         </Field>
@@ -3146,7 +3150,7 @@ const ComputedQuestionEditor: React.FC<{
           >
             <div className="space-y-1.5">
               {operandIds.length === 0 && (
-                <p className="text-[11px] italic text-slate-400">
+                <p className="text-[12px] italic text-slate-400">
                   No operands yet — add one below.
                 </p>
               )}
@@ -3155,10 +3159,10 @@ const ComputedQuestionEditor: React.FC<{
                   key={id}
                   className="flex items-center gap-1 bg-white border border-slate-200 rounded px-2 py-1"
                 >
-                  <span className="text-[10px] font-mono text-slate-400 w-5">
+                  <span className="text-[11px] font-mono text-slate-400 w-5">
                     {String.fromCharCode(65 + i)}
                   </span>
-                  <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-800">
+                  <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-violet-800">
                     {questionNumbers.get(id) ?? '—'}
                   </span>
                   <span className="flex-1 min-w-0 text-xs text-slate-700 truncate">
@@ -3244,7 +3248,7 @@ const ComputedQuestionEditor: React.FC<{
                   placeholder="For example: male"
                 />
               )}
-              <p className="text-[10px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-400 mt-1">
                 A repeat counts only when its numeric operand is greater than zero and the same repeat has this answer.
               </p>
             </Field>
@@ -3260,7 +3264,7 @@ const ComputedQuestionEditor: React.FC<{
               className={inputCls}
               placeholder=" "
             />
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-400 mt-1">
               Text placed between operand answers (default is a single space).
             </p>
           </Field>
@@ -3286,7 +3290,7 @@ const ComputedQuestionEditor: React.FC<{
             >
               <div className="space-y-1.5">
                 {operandIds.length === 0 && (
-                  <p className="text-[11px] italic text-slate-400">
+                  <p className="text-[12px] italic text-slate-400">
                     Add the questions your expression references.
                   </p>
                 )}
@@ -3295,7 +3299,7 @@ const ComputedQuestionEditor: React.FC<{
                     key={id}
                     className="flex items-center gap-1 bg-white border border-slate-200 rounded px-2 py-1"
                   >
-                    <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-800">
+                    <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-violet-800">
                       {questionNumbers.get(id) ?? '—'}
                     </span>
                     <span className="flex-1 min-w-0 text-xs text-slate-700 truncate">
@@ -3392,7 +3396,7 @@ const GpsQuestionSettingsEditor: React.FC<{
     <div className="mb-4 rounded-md border border-emerald-200 bg-emerald-50/30 overflow-hidden">
       <div className="px-3 py-2 bg-emerald-100/60 border-b border-emerald-200 flex items-center gap-2">
         <Satellite size={14} className="text-emerald-700" />
-        <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
+        <span className="text-[12px] font-bold text-emerald-800 uppercase tracking-wider">
           GPS Capture Settings
         </span>
       </div>
@@ -3408,7 +3412,7 @@ const GpsQuestionSettingsEditor: React.FC<{
 
         <div className="grid grid-cols-2 gap-3">
           <div className={accuracyOn ? undefined : 'opacity-50'}>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
               Required Accuracy
             </label>
             <div className="flex items-center gap-1">
@@ -3425,14 +3429,14 @@ const GpsQuestionSettingsEditor: React.FC<{
               />
               <span className="text-xs font-semibold text-slate-500">m</span>
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-400 mt-1">
               {accuracyOn
                 ? 'Capture accepted once reported accuracy ≤ this value.'
                 : 'Disabled — lock after stabilization delay only.'}
             </p>
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
               Stabilization
             </label>
             <div className="flex items-center gap-1">
@@ -3448,7 +3452,7 @@ const GpsQuestionSettingsEditor: React.FC<{
               />
               <span className="text-xs font-semibold text-slate-500">s</span>
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-400 mt-1">
               Minimum continuous watch time before a sample can lock.
             </p>
           </div>
@@ -3484,7 +3488,7 @@ const GpsQuestionSettingsEditor: React.FC<{
           Allow enumerator to "Use anyway" if accuracy gate fails
         </label>
 
-        <p className="text-[10px] text-slate-500 italic">
+        <p className="text-[11px] text-slate-500 italic">
           Same capture pipeline as the end-of-survey submission GPS. Turn off accuracy to
           accept the best sample after the stabilization delay only.
         </p>
@@ -3574,7 +3578,7 @@ const OptionDisableWhenEditor: React.FC<{
 
   return (
     <div className={`mt-1.5 pl-2 border-l-2 ${accentClass} space-y-1.5`}>
-      <label className="flex items-center gap-2 text-[10px] text-slate-600 cursor-pointer select-none">
+      <label className="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer select-none">
         <input
           type="checkbox"
           checked={active}
@@ -3606,7 +3610,7 @@ const OptionDisableWhenEditor: React.FC<{
                   key={c}
                   type="button"
                   onClick={() => setLogic({ combinator: c })}
-                  className={`px-2 py-0.5 text-[10px] font-bold ${
+                  className={`px-2 py-0.5 text-[11px] font-bold ${
                     logic.combinator === c
                       ? 'bg-blue-600 text-white'
                       : 'bg-white text-slate-600 hover:bg-slate-50'
@@ -3632,7 +3636,7 @@ const OptionDisableWhenEditor: React.FC<{
                     <select
                       value={cond.questionId}
                       onChange={(e) => updateCond(cond.id, { questionId: e.target.value })}
-                      className="flex-1 text-[10px] px-1.5 py-1 border border-slate-200 rounded bg-white"
+                      className="flex-1 text-[11px] px-1.5 py-1 border border-slate-200 rounded bg-white"
                     >
                       {referenceable.map((q) => (
                         <option key={q.id} value={q.id}>
@@ -3653,7 +3657,7 @@ const OptionDisableWhenEditor: React.FC<{
                     onChange={(e) =>
                       updateCond(cond.id, { operator: e.target.value as LogicOperator })
                     }
-                    className="w-full text-[10px] px-1.5 py-1 border border-slate-200 rounded bg-white"
+                    className="w-full text-[11px] px-1.5 py-1 border border-slate-200 rounded bg-white"
                   >
                     {OPTION_DISABLE_OPERATORS.map((op) => (
                       <option key={op.value} value={op.value}>
@@ -3667,7 +3671,7 @@ const OptionDisableWhenEditor: React.FC<{
                         <select
                           value={cond.value || ''}
                           onChange={(e) => updateCond(cond.id, { value: e.target.value })}
-                          className="w-full text-[10px] px-1.5 py-1 border border-slate-200 rounded bg-white"
+                          className="w-full text-[11px] px-1.5 py-1 border border-slate-200 rounded bg-white"
                         >
                           <option value="">— value —</option>
                           {refOpts.map((o) => (
@@ -3681,7 +3685,7 @@ const OptionDisableWhenEditor: React.FC<{
                           type="text"
                           value={cond.value || ''}
                           onChange={(e) => updateCond(cond.id, { value: e.target.value })}
-                          className="w-full text-[10px] px-1.5 py-1 border border-slate-200 rounded bg-white"
+                          className="w-full text-[11px] px-1.5 py-1 border border-slate-200 rounded bg-white"
                           placeholder="Value to compare"
                         />
                       )}
@@ -3694,7 +3698,7 @@ const OptionDisableWhenEditor: React.FC<{
           <button
             type="button"
             onClick={addCondition}
-            className="text-[10px] font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1"
+            className="text-[11px] font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1"
           >
             <Plus size={11} /> Add condition
           </button>
@@ -3773,7 +3777,7 @@ const OptionsEditor: React.FC<{
           <div key={o.id} className="space-y-0.5">
             <div className="flex items-start gap-1">
               <div className="flex-1 space-y-1">
-                <label className="block text-[10px] font-semibold text-slate-500">
+                <label className="block text-[11px] font-semibold text-slate-500">
                   English
                   <input
                     type="text"
@@ -3789,7 +3793,7 @@ const OptionsEditor: React.FC<{
                     placeholder={`Option ${i + 1} in English`}
                   />
                 </label>
-                <label className="block text-[10px] font-semibold text-slate-500">
+                <label className="block text-[11px] font-semibold text-slate-500">
                   Bangla
                   <input
                     type="text"
@@ -4064,7 +4068,7 @@ const ValidationPanel: React.FC<{
           for surveys that need stricter rules (e.g. only @gov.bd addresses). */}
       {question.type === 'email' && (
         <>
-          <div className="text-[11px] text-slate-600 bg-blue-50 border border-blue-100 rounded-md px-2.5 py-2 mb-3 leading-snug">
+          <div className="text-[12px] text-slate-600 bg-blue-50 border border-blue-100 rounded-md px-2.5 py-2 mb-3 leading-snug">
             <span className="font-semibold text-blue-700">Auto-validated</span>: every
             answer must contain <span className="font-mono">@</span> and a valid
             domain (e.g. <span className="font-mono">name@example.com</span>) — no
@@ -4091,7 +4095,7 @@ const ValidationPanel: React.FC<{
           digits takes precedence over min/max. */}
       {question.type === 'phone' && (
         <>
-          <div className="text-[11px] text-slate-600 bg-blue-50 border border-blue-100 rounded-md px-2.5 py-2 mb-3 leading-snug">
+          <div className="text-[12px] text-slate-600 bg-blue-50 border border-blue-100 rounded-md px-2.5 py-2 mb-3 leading-snug">
             Counts only digits — formatting characters like{' '}
             <span className="font-mono">+</span>, spaces, and hyphens are
             ignored. Use <span className="font-semibold">Total digits</span> for
@@ -4257,7 +4261,7 @@ const LogicQuestionPicker: React.FC<{
       />
       <div className="max-h-36 overflow-y-auto rounded border border-slate-200 bg-white">
         {matches.length === 0 ? (
-          <p className="px-2 py-1.5 text-[10px] text-slate-400">No matching questions.</p>
+          <p className="px-2 py-1.5 text-[11px] text-slate-400">No matching questions.</p>
         ) : matches.map((question) => (
           <button
             key={question.id}
@@ -4265,17 +4269,17 @@ const LogicQuestionPicker: React.FC<{
             onClick={() => onChange(question.id)}
             className={`flex w-full items-center gap-2 border-b border-slate-100 px-2 py-1.5 text-left last:border-b-0 hover:bg-violet-50 ${question.id === value ? 'bg-violet-50' : ''}`}
           >
-            <span className="shrink-0 rounded bg-violet-100 px-1 py-0.5 font-mono text-[9px] font-semibold text-violet-800">
+            <span className="shrink-0 rounded bg-violet-100 px-1 py-0.5 font-mono text-[11px] font-semibold text-violet-800">
               {questionNumbers.get(question.id) ?? '—'}
             </span>
-            <span className="min-w-0 flex-1 truncate text-[11px] text-slate-700">
+            <span className="min-w-0 flex-1 truncate text-[12px] text-slate-700">
               {question.question || question.key || question.id}
             </span>
-            {question.key && <span className="max-w-24 truncate font-mono text-[9px] text-slate-400">{question.key}</span>}
+            {question.key && <span className="max-w-24 truncate font-mono text-[11px] text-slate-400">{question.key}</span>}
           </button>
         ))}
       </div>
-      {selected && <p className="truncate text-[9px] text-slate-400">Selected: {questionNumbers.get(selected.id) || ''} {selected.question}</p>}
+      {selected && <p className="truncate text-[11px] text-slate-400">Selected: {questionNumbers.get(selected.id) || ''} {selected.question}</p>}
     </div>
   );
 };
@@ -4618,14 +4622,14 @@ const DefaultRulesPanel: React.FC<{
       return (
         <div className="flex flex-col gap-1 border border-slate-200 rounded bg-white px-2 py-1.5 max-h-40 overflow-y-auto">
           {ownOptions.length === 0 && (
-            <span className="text-[10px] text-slate-400 italic">
+            <span className="text-[11px] text-slate-400 italic">
               Add options to this question first.
             </span>
           )}
           {ownOptions.map((o) => {
             const checked = selected.has(o.value);
             return (
-              <label key={o.id} className="flex items-center gap-1.5 text-[11px] cursor-pointer">
+              <label key={o.id} className="flex items-center gap-1.5 text-[12px] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={checked}
@@ -4684,7 +4688,7 @@ const DefaultRulesPanel: React.FC<{
               placeholder="0"
               className="w-full text-xs px-1.5 py-1 pr-9 border border-slate-200 rounded bg-white"
             />
-            <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-semibold text-slate-400 uppercase">
+            <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase">
               yrs
             </span>
           </div>
@@ -4700,7 +4704,7 @@ const DefaultRulesPanel: React.FC<{
               placeholder="0"
               className="w-full text-xs px-1.5 py-1 pr-9 border border-slate-200 rounded bg-white"
             />
-            <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-semibold text-slate-400 uppercase">
+            <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase">
               mos
             </span>
           </div>
@@ -4733,17 +4737,17 @@ const DefaultRulesPanel: React.FC<{
         hint="Auto-fill or lock this answer based on other answers. First matching rule wins."
       >
         {!valueTypeIsAuthorable ? (
-          <p className="text-[11px] text-slate-400 italic">
+          <p className="text-[12px] text-slate-400 italic">
             Default-value rules don't apply to {question.type} questions.
           </p>
         ) : referenceable.length === 0 ? (
-          <p className="text-[11px] text-slate-400 italic">
+          <p className="text-[12px] text-slate-400 italic">
             Add another question first to reference it in a rule.
           </p>
         ) : (
           <>
             {rules.length === 0 && (
-              <p className="text-[11px] text-slate-400 italic mb-2">
+              <p className="text-[12px] text-slate-400 italic mb-2">
                 No rules yet. Click <span className="font-semibold">Add rule</span> to create one.
               </p>
             )}
@@ -4755,7 +4759,7 @@ const DefaultRulesPanel: React.FC<{
                   className="border border-slate-200 rounded-md bg-amber-50/40 p-2.5 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
                       Rule {ruleIdx + 1}
                     </span>
                     <button
@@ -4770,7 +4774,7 @@ const DefaultRulesPanel: React.FC<{
                   {/* Condition group — same UI shape as the visibility-
                       logic conditions for consistency. */}
                   <div>
-                    <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
                       When (
                       <button
                         type="button"
@@ -4879,7 +4883,7 @@ const DefaultRulesPanel: React.FC<{
                     </div>
                     <button
                       onClick={() => addRuleCond(rule.id)}
-                      className="text-[10px] font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1 mt-1.5"
+                      className="text-[11px] font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1 mt-1.5"
                     >
                       <Plus size={11} /> Add condition
                     </button>
@@ -4887,7 +4891,7 @@ const DefaultRulesPanel: React.FC<{
 
                   {/* Mode + value */}
                   <div>
-                    <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                    <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
                       Then
                     </div>
                     <div className="space-y-1.5">
@@ -4905,7 +4909,7 @@ const DefaultRulesPanel: React.FC<{
                           </option>
                         ))}
                     </select>
-                      <p className="text-[10px] text-slate-500 leading-snug">
+                      <p className="text-[11px] text-slate-500 leading-snug">
                         {VALUE_RULE_MODE_LABELS[rule.mode].hint}
                       </p>
                       {renderValueInput(rule)}
@@ -5364,7 +5368,7 @@ const PreviewDialog: React.FC<{
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col">
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 rounded-t-xl">
                     <div>
-            <div className="flex items-center gap-2 text-[10px] font-bold text-blue-700 uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-2 text-[11px] font-bold text-blue-700 uppercase tracking-wider mb-1">
               <Eye size={12} /> Preview mode
             </div>
             <h3 className="font-bold text-slate-900">{getLocalizedText(title, previewLanguage) || 'Untitled Questionnaire'}</h3>
@@ -5373,7 +5377,7 @@ const PreviewDialog: React.FC<{
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-700">
+            <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12px] font-medium text-slate-700">
               <span className="uppercase tracking-wide text-slate-500">Language</span>
               <select
                 aria-label="Preview language"
@@ -5393,7 +5397,7 @@ const PreviewDialog: React.FC<{
 
         {settings.showProgress && (
           <div className="px-6 py-2 border-b border-slate-100 bg-white">
-            <div className="flex justify-between text-[10px] font-semibold text-slate-500 mb-1">
+            <div className="flex justify-between text-[11px] font-semibold text-slate-500 mb-1">
               <span>Progress</span>
               <span>{progress}%</span>
             </div>
@@ -5463,7 +5467,7 @@ const PreviewDialog: React.FC<{
                           language={previewLanguage}
                         />
                         {locked && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-1.5 py-0.5 mt-1">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-1.5 py-0.5 mt-1">
                             {linkedQuestionLocked ? 'Auto-filled from map feature' : 'Auto-filled (locked by rule)'}
                           </span>
                         )}
@@ -5474,7 +5478,7 @@ const PreviewDialog: React.FC<{
               )}
               {conclusionBlocks.length > 0 && (
                 <div className="rounded-lg border border-slate-200 bg-slate-50/80 px-4 py-3 space-y-2">
-                  <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Conclusion
                   </div>
                   <DescriptionRenderer blocks={conclusionBlocks} language={previewLanguage} />
@@ -5529,12 +5533,12 @@ const ComputedReadOnlyDisplay: React.FC<{
         <span className="text-sm font-mono break-all min-w-0">
           {hasValue ? display : 'Waiting for operand answers…'}
         </span>
-        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-violet-700 bg-white border border-violet-200 rounded-full px-1.5 py-0.5 shrink-0">
+        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-violet-700 bg-white border border-violet-200 rounded-full px-1.5 py-0.5 shrink-0">
           <Sigma size={10} /> Auto
         </span>
       </div>
       {spec && spec.operation && (
-        <p className="text-[10px] text-slate-400">
+        <p className="text-[11px] text-slate-400">
           Auto-calculated · {computedOpHumanLabel(spec.operation)}
           {spec.operandQuestionIds && spec.operandQuestionIds.length > 0 &&
             spec.operation !== 'expression' &&
@@ -5622,7 +5626,7 @@ const PreviewQuestion: React.FC<{
   if (question.type === 'section') {
     return (
       <div className="rounded-lg border-l-4 border-indigo-500 bg-gradient-to-r from-indigo-50 to-sky-50 px-4 py-3">
-        <div className="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">
+        <div className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
           Section {numberLabel || ''}
         </div>
         <h4 className="text-base font-bold text-indigo-950">{getLocalizedText(question.question, language, question.questionTranslations)}</h4>
@@ -5720,7 +5724,7 @@ const PreviewQuestion: React.FC<{
               placeholder="0"
               className={`${cls} pr-12`}
             />
-            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-slate-400 uppercase tracking-wider">
               {getLocalizedText('Years / বছর', language as SurveyLanguage)}
             </span>
           </div>
@@ -5736,7 +5740,7 @@ const PreviewQuestion: React.FC<{
               placeholder="0"
               className={`${cls} pr-14`}
             />
-            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[12px] font-semibold text-slate-400 uppercase tracking-wider">
               {getLocalizedText('Months / মাস', language as SurveyLanguage)}
             </span>
           </div>
@@ -6035,7 +6039,7 @@ const PreviewQuestion: React.FC<{
         {question.required && <span className="text-red-500 ml-1">*</span>}
       </label>
       {question.featureAttributeLink && (
-        <p className="-mt-1 flex items-center gap-1 text-[10px] font-medium text-indigo-700">
+        <p className="-mt-1 flex items-center gap-1 text-[11px] font-medium text-indigo-700">
           <Link2 size={11} /> Auto-filled from map feature: {question.featureAttributeLink.layerKey.replace(/^(feature|zone):/, '')} · {question.featureAttributeLink.field}
         </p>
       )}
@@ -6149,7 +6153,7 @@ const EnumeratorInfoEditor: React.FC<{
             <div className="text-xs font-bold text-indigo-700 uppercase tracking-wider">
               Enumerator Information
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[12px] text-slate-500">
               Captured as a table at the top of the survey. Use Add Field → Auto from
               account to choose which identity rows appear; only selected fields show
               for enumerators.
@@ -6170,7 +6174,7 @@ const EnumeratorInfoEditor: React.FC<{
         <div className="p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Section Title
               </label>
               <input
@@ -6182,7 +6186,7 @@ const EnumeratorInfoEditor: React.FC<{
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Helper text (optional)
               </label>
               <input
@@ -6204,7 +6208,7 @@ const EnumeratorInfoEditor: React.FC<{
             <div className="border border-slate-200 rounded-lg overflow-hidden">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 border-b border-slate-200">
-                  <tr className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <tr className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <th className="px-3 py-2 text-left w-[40%]">Label</th>
                     <th className="px-3 py-2 text-left">Type</th>
                     <th className="px-3 py-2 text-left">Options</th>
@@ -6250,7 +6254,7 @@ const EnumeratorInfoEditor: React.FC<{
                   style={{ position: 'fixed', top: pickerPos.top, left: pickerPos.left }}
                   className="z-[1012] w-72 bg-white rounded-lg shadow-xl border border-slate-200 max-h-80 overflow-y-auto py-1"
                 >
-                  <div className="px-3 pt-2 pb-1 text-[10px] font-bold text-indigo-700 uppercase tracking-wider">
+                  <div className="px-3 pt-2 pb-1 text-[11px] font-bold text-indigo-700 uppercase tracking-wider">
                     Auto from account / date
                   </div>
                   {ENUMERATOR_AUTO_FIELD_PRESETS.map((preset) => {
@@ -6272,19 +6276,19 @@ const EnumeratorInfoEditor: React.FC<{
                           <div className="text-xs font-semibold text-slate-800">
                             {preset.question}
                             {used ? (
-                              <span className="ml-1.5 text-[10px] font-medium text-slate-400">
+                              <span className="ml-1.5 text-[11px] font-medium text-slate-400">
                                 (added)
                               </span>
                             ) : null}
                           </div>
-                          <div className="text-[10px] text-slate-400">{preset.hint}</div>
-                          <div className="text-[10px] font-mono text-slate-400">{preset.key}</div>
+                          <div className="text-[11px] text-slate-400">{preset.hint}</div>
+                          <div className="text-[11px] font-mono text-slate-400">{preset.key}</div>
                         </div>
                       </button>
                     );
                   })}
                   <div className="border-t border-slate-100 my-1" />
-                  <div className="px-3 pt-1 pb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  <div className="px-3 pt-1 pb-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     Custom field type
                   </div>
                   {ENUMERATOR_INFO_TYPES.map((t) => {
@@ -6300,7 +6304,7 @@ const EnumeratorInfoEditor: React.FC<{
                         <def.Icon size={14} className="text-slate-500" />
                         <div>
                           <div className="text-xs font-semibold text-slate-800">{def.label}</div>
-                          <div className="text-[10px] text-slate-400">{def.hint}</div>
+                          <div className="text-[11px] text-slate-400">{def.hint}</div>
                         </div>
                       </button>
                     );
@@ -6345,15 +6349,15 @@ const EnumeratorInfoFieldRow: React.FC<{
             value={field.key || ''}
             onChange={(e) => onUpdate({ key: e.target.value })}
             placeholder={slugify(field.question) || 'field_key'}
-            className="flex-1 min-w-0 text-[10px] text-slate-400 py-0.5 border border-transparent hover:border-slate-200 focus:border-blue-500 rounded focus:outline-none font-mono"
+            className="flex-1 min-w-0 text-[11px] text-slate-400 py-0.5 border border-transparent hover:border-slate-200 focus:border-blue-500 rounded focus:outline-none font-mono"
           />
           {isAutoIdentity && (
-            <span className="shrink-0 text-[9px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded px-1 py-0.5">
+            <span className="shrink-0 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded px-1 py-0.5">
               Auto account
             </span>
           )}
           {isAutoDate && !isAutoIdentity && (
-            <span className="shrink-0 text-[9px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1 py-0.5">
+            <span className="shrink-0 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1 py-0.5">
               Auto today
             </span>
           )}
@@ -6394,12 +6398,12 @@ const EnumeratorInfoFieldRow: React.FC<{
               placeholder="Option A, Option B, Option C"
               className="w-full text-xs px-2 py-1 border border-slate-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-400 mt-0.5">
               Comma-separated options
             </p>
           </div>
         ) : (
-          <span className="text-[10px] text-slate-400 italic">—</span>
+          <span className="text-[11px] text-slate-400 italic">—</span>
         )}
       </td>
       <td className="px-3 py-2 text-center align-middle">
@@ -6531,7 +6535,7 @@ const EnumeratorInfoTable: React.FC<{
                 placeholder="0"
                 className={`${cls} pr-12`}
               />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 {getLocalizedText('Years / বছর', language as SurveyLanguage)}
               </span>
             </div>
@@ -6547,7 +6551,7 @@ const EnumeratorInfoTable: React.FC<{
                 placeholder="0"
                 className={`${cls} pr-14`}
               />
-              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+              <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                 {getLocalizedText('Months / মাস', language as SurveyLanguage)}
               </span>
             </div>
@@ -6698,7 +6702,7 @@ const EnumeratorInfoTable: React.FC<{
         <div>
           <div className="text-sm font-bold">{getLocalizedText(info.title, language as SurveyLanguage) || 'Enumerator Information'}</div>
           {info.description && (
-            <div className="text-[11px] text-indigo-100/90">{getLocalizedText(info.description, language as SurveyLanguage)}</div>
+            <div className="text-[12px] text-indigo-100/90">{getLocalizedText(info.description, language as SurveyLanguage)}</div>
                   )}
                 </div>
               </div>
@@ -6738,7 +6742,7 @@ const SubmissionGpsEditor: React.FC<{
             <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">
               Submission GPS Location
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[12px] text-slate-500">
               Auto-captured at the end of the survey. Stabilization window + accuracy gate.
             </p>
           </div>
@@ -6756,7 +6760,7 @@ const SubmissionGpsEditor: React.FC<{
       {gps.enabled && (
         <div className="p-5 space-y-3">
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
               Section Title
             </label>
             <input
@@ -6769,7 +6773,7 @@ const SubmissionGpsEditor: React.FC<{
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
               Helper Description
             </label>
             <textarea
@@ -6783,7 +6787,7 @@ const SubmissionGpsEditor: React.FC<{
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <label className="flex items-center gap-2 text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 <input
                   type="checkbox"
                   checked={gps.accuracyEnabled !== false}
@@ -6812,14 +6816,14 @@ const SubmissionGpsEditor: React.FC<{
                 />
                 <span className="text-xs font-semibold text-slate-500">m</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-400 mt-1">
                 {gps.accuracyEnabled === false
                   ? 'Disabled — lock after stabilization delay only (best sample).'
                   : 'Capture only accepted once the reported accuracy ≤ this value.'}
               </p>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Stabilization Delay
               </label>
               <div className="flex items-center gap-2">
@@ -6838,12 +6842,12 @@ const SubmissionGpsEditor: React.FC<{
                 />
                 <span className="text-xs font-semibold text-slate-500">s</span>
               </div>
-              <p className="text-[10px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-400 mt-1">
                 Minimum continuous watch time before a sample can lock.
               </p>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+              <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
                 Required to Submit
               </label>
               <label className="flex items-center gap-2 text-xs text-slate-700 mt-2">
@@ -7072,7 +7076,7 @@ const SubmissionGpsCaptureWidget: React.FC<GpsCaptureWidgetProps> = ({
           <Satellite size={16} />
           <div className="flex-1 min-w-0">
             <div className="text-sm font-bold">{title || 'Submission GPS Location'}</div>
-            <div className="text-[11px] text-white/90">
+            <div className="text-[12px] text-white/90">
               {gpsCaptureSummary(config)}
               {config.required && <> • Required</>}
             </div>
@@ -7185,7 +7189,7 @@ const WatchingPanel: React.FC<{
       </div>
 
       <div>
-        <div className="flex justify-between text-[10px] font-semibold text-slate-500 mb-1">
+        <div className="flex justify-between text-[11px] font-semibold text-slate-500 mb-1">
           <span>Stabilization</span>
           <span>{Math.round(stabilizeProgress)}%</span>
         </div>
@@ -7197,7 +7201,7 @@ const WatchingPanel: React.FC<{
         </div>
       </div>
 
-      <p className="text-[11px] text-slate-500 italic">
+      <p className="text-[12px] text-slate-500 italic">
         {state.samples} sample{state.samples === 1 ? '' : 's'} received. Stand still
         and keep the device under open sky for best results.
       </p>
@@ -7266,11 +7270,11 @@ const Stat: React.FC<{
       ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white'
     }`}
   >
-    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+    <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
       {label}
     </div>
     <div className="text-sm font-bold text-slate-800 break-all">{value}</div>
-    {hint && <div className="text-[10px] text-slate-400">{hint}</div>}
+    {hint && <div className="text-[11px] text-slate-400">{hint}</div>}
   </div>
 );
 
@@ -7307,7 +7311,7 @@ const ConsentGateEditor: React.FC<{
             <div className="text-xs font-bold text-amber-700 uppercase tracking-wider">
               Permission Grant
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[12px] text-slate-500">
               Questions are hidden until the enumerator confirms verbal consent.
             </p>
           </div>
@@ -7325,7 +7329,7 @@ const ConsentGateEditor: React.FC<{
       {gate.enabled && (
         <div className="p-5 space-y-3">
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
               Section Title
             </label>
             <input
@@ -7338,7 +7342,7 @@ const ConsentGateEditor: React.FC<{
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
               Permission / Consent Paragraph
             </label>
             <textarea
@@ -7352,11 +7356,11 @@ const ConsentGateEditor: React.FC<{
               <button
                 type="button"
                 onClick={insertNameToken}
-                className="text-[10px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-200 rounded px-2 py-1"
+                className="text-[11px] font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-200 rounded px-2 py-1"
               >
                 Insert {'{{enumeratorName}}'}
               </button>
-              <label className="flex items-center gap-1.5 text-[10px] text-slate-600 cursor-pointer select-none">
+              <label className="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={sub}
@@ -7365,17 +7369,17 @@ const ConsentGateEditor: React.FC<{
                 {"Replace placeholder with the signed-in enumerator's name when shown"}
               </label>
             </div>
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-[11px] text-slate-400 mt-1">
               Shown to the enumerator as a paragraph above the consent checkbox. Use{' '}
-              <code className="text-[10px] bg-slate-100 px-0.5 rounded">{'{{enumeratorName}}'}</code>{' '}
-              (or <code className="text-[10px] bg-slate-100 px-0.5 rounded">{'{{enumerator_name}}'}</code>) where
+              <code className="text-[11px] bg-slate-100 px-0.5 rounded">{'{{enumeratorName}}'}</code>{' '}
+              (or <code className="text-[11px] bg-slate-100 px-0.5 rounded">{'{{enumerator_name}}'}</code>) where
               their name should appear, for example:{' '}
               <span className="italic">I, {'{{enumeratorName}}'}, confirm…</span>
             </p>
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+            <label className="block text-[12px] font-bold text-slate-500 uppercase tracking-wider mb-1">
               Checkbox Label
             </label>
             <input
@@ -7404,7 +7408,7 @@ const ConsentGateEditor: React.FC<{
                   <span className="text-red-500 ml-1">*</span>
                 </span>
               </label>
-              <p className="text-[10px] text-amber-700 italic">
+              <p className="text-[11px] text-amber-700 italic">
                 Live preview — questions on the enumerator side stay hidden until this is ticked.
               </p>
             </div>
@@ -7554,7 +7558,7 @@ const DescriptionBlockEditor: React.FC<{
     return (
       <div className="group border border-slate-200 rounded-lg bg-slate-50/40 p-2 hover:border-slate-300 transition-colors">
         <div className="flex items-center justify-between mb-1.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             <HeadingIcon size={11} />
             Title
             <select
@@ -7562,7 +7566,7 @@ const DescriptionBlockEditor: React.FC<{
               onChange={(e) =>
                 onUpdate({ level: Number(e.target.value) as 1 | 2 | 3 })
               }
-              className="ml-1 text-[10px] font-bold bg-white border border-slate-200 rounded px-1.5 py-0.5"
+              className="ml-1 text-[11px] font-bold bg-white border border-slate-200 rounded px-1.5 py-0.5"
             >
               <option value={1}>H1</option>
               <option value={2}>H2</option>
@@ -7586,7 +7590,7 @@ const DescriptionBlockEditor: React.FC<{
     return (
       <div className="group border border-slate-200 rounded-lg bg-slate-50/40 p-2 hover:border-slate-300 transition-colors">
         <div className="flex items-center justify-between mb-1.5">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             <Pilcrow size={11} />
             Paragraph
           </div>
@@ -7629,7 +7633,7 @@ const DescriptionBlockEditor: React.FC<{
   return (
     <div className="group border border-slate-200 rounded-lg bg-slate-50/40 p-2 hover:border-slate-300 transition-colors">
       <div className="flex items-center justify-between mb-1.5">
-        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
           <TableIcon size={11} />
           Table ({rows.length}×{cols})
         </div>
@@ -7686,13 +7690,13 @@ const DescriptionBlockEditor: React.FC<{
       <div className="flex gap-2 mt-2">
         <button
           onClick={addRow}
-          className="text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 px-2 py-1 rounded flex items-center gap-1"
+          className="text-[12px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 px-2 py-1 rounded flex items-center gap-1"
         >
           <RowsIcon size={11} /> Add row
         </button>
         <button
           onClick={addCol}
-          className="text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 px-2 py-1 rounded flex items-center gap-1"
+          className="text-[12px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 px-2 py-1 rounded flex items-center gap-1"
         >
           <ColumnsIcon size={11} /> Add column
         </button>

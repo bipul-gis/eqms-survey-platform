@@ -44,7 +44,11 @@ export interface UserProfile {
   email: string;
   displayName: string;
   mobileNumber?: string;
-  role: 'enumerator' | 'admin';
+  role: 'enumerator' | 'team' | 'admin';
+  /** Projects a team member manages, or an enumerator was added to. */
+  projectIds?: string[];
+  /** Returned by the user list: explicit membership plus existing assignments. */
+  memberProjectIds?: string[];
   status: 'pending' | 'approved' | 'rejected';
   /** Map UI preference: landmark circle marker scale (client-clamped roughly 0.6–2.4). */
   landmarkIconScale?: number;

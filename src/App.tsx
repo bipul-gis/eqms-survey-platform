@@ -1,4 +1,6 @@
+import { isManagerRole } from './lib/roles';
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AdminNav, type AdminNavKey } from './components/AdminNav';
 import { AuthProvider, useAuth } from './components/AuthProvider';
 import { GeoLocationProvider, useGeoLocation } from './components/GeoLocationProvider';
 import { NetworkStatusBadge } from './components/NetworkStatusBadge';
@@ -21,7 +23,7 @@ import {
   readCachedZoneBundle,
   writeCachedZoneBundle,
 } from './lib/zoneCache';
-import { DEFAULT_PROJECT_ID, deleteProjectDatabase, getCachedGeosurveyProjects, listProjects } from './lib/projects';
+import { DEFAULT_PROJECT_ID, getCachedGeosurveyProjects, listProjects } from './lib/projects';
 import { geosurveyApi } from './lib/geosurveyApi';
 import { GeospatialUploadStatus, useGeospatialUpload } from './lib/geospatialUploadManager';
 import type { MapLayerStyle } from './lib/mapLayerSettings';
@@ -89,7 +91,7 @@ const SummaryCount: React.FC<{ label: string; count: number; tone?: string }> = 
   count,
   tone = 'text-slate-800',
 }) => (
-  <div className="flex items-center justify-between gap-2 text-[11px]">
+  <div className="flex items-center justify-between gap-2 text-[12px]">
     <span className="text-slate-500">{label}</span>
     <span className={`font-bold tabular-nums ${tone}`}>{count.toLocaleString()}</span>
   </div>
@@ -119,9 +121,7 @@ import {
   ChevronRight,
   ChevronDown,
   Folder,
-  Trash2,
   Loader2,
-  FileUp,
   X
 } from 'lucide-react';
 import {
@@ -500,7 +500,6 @@ const AppContent: React.FC = () => {
       setShowUserManagement(false);
     }
   }, [showLayerManager]);
-  const [showGeospatialLayerMenu, setShowGeospatialLayerMenu] = useState(false);
   const [zoneLayer, setZoneLayer] = useState<ZoneLayer | null>(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -577,7 +576,7 @@ const AppContent: React.FC = () => {
     return getCachedGeosurveyProjects().filter((project) => allowed.has(project.id));
   });
   const [enumeratorMapProjectsLoading, setEnumeratorMapProjectsLoading] = useState(false);
-  const isAdmin = userProfile?.role === 'admin' && userProfile?.status === 'approved';
+  const isAdmin = isManagerRole(userProfile?.role) && userProfile?.status === 'approved';
   const assignedGeoProjectIds = userProfile?.assignedGeospatialProjectIds || [];
   useEffect(() => {
     let cancelled = false;
@@ -734,10 +733,6 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     movingFeatureRef.current = movingFeature;
   }, [movingFeature]);
-  const [projectToPurge, setProjectToPurge] = useState<Project | null>(null);
-  const [purgeConfirmText, setPurgeConfirmText] = useState('');
-  const [purgingProject, setPurgingProject] = useState(false);
-  const [purgeError, setPurgeError] = useState<string | null>(null);
 
   const [lastMovedPoint, setLastMovedPoint] = useState<{
     featureId: string;
@@ -1038,7 +1033,7 @@ const AppContent: React.FC = () => {
 
   const featuresMode = useMemo<FeaturesLoadMode>(() => {
     if (authLoading || !user) return 'idle';
-    if (userProfile?.role === 'admin' && userProfile?.status === 'approved') return 'admin';
+    if (isManagerRole(userProfile?.role) && userProfile?.status === 'approved') return 'admin';
     if (userProfile?.role === 'enumerator' && userProfile?.status === 'approved') {
       const hasWards =
         (Array.isArray(userProfile.assignedWardNames) && userProfile.assignedWardNames.length > 0) ||
@@ -1083,7 +1078,7 @@ const AppContent: React.FC = () => {
     const loadZones = async () => {
       const isApproved =
         userProfile?.status === 'approved' &&
-        (userProfile?.role === 'admin' || userProfile?.role === 'enumerator');
+        (isManagerRole(userProfile?.role) || userProfile?.role === 'enumerator');
       if (!isApproved) {
         if (!cancelled) {
           setZoneLayer(null);
@@ -1328,7 +1323,7 @@ const AppContent: React.FC = () => {
   // Firestore for this layer.
   const surveyLocationsMode = useMemo<SurveyLocationLoadMode>(() => {
     if (authLoading || !user) return 'idle';
-    if (userProfile?.role === 'admin' && userProfile?.status === 'approved') return 'admin';
+    if (isManagerRole(userProfile?.role) && userProfile?.status === 'approved') return 'admin';
     if (userProfile?.role === 'enumerator' && userProfile?.status === 'approved') return 'enumerator';
     return 'idle';
   }, [authLoading, user, userProfile?.role, userProfile?.status]);
@@ -2907,10 +2902,10 @@ const AppContent: React.FC = () => {
             <p className="text-slate-500 text-sm mt-2">
               Your account is waiting for admin approval. You can sign in, but you will be able to access the portal once approved.
             </p>
-            <p className="text-[10px] text-slate-400 mt-3">
+            <p className="text-[11px] text-slate-400 mt-3">
               {userProfile.email}
             </p>
-            <p className="text-[11px] text-emerald-700 mt-2">
+            <p className="text-[12px] text-emerald-700 mt-2">
               This screen checks for approval automatically while the app is open.
             </p>
           </div>
@@ -2950,7 +2945,7 @@ const AppContent: React.FC = () => {
             <p className="text-slate-500 text-sm mt-2">
               Your account was rejected by the administrator. Please contact support if you believe this is a mistake.
             </p>
-            <p className="text-[10px] text-slate-400 mt-3">
+            <p className="text-[11px] text-slate-400 mt-3">
               {userProfile.email}
             </p>
           </div>
@@ -3044,7 +3039,7 @@ const AppContent: React.FC = () => {
             </div>
             <div>
               <h1 className="font-bold text-slate-900 leading-tight">My Tasks</h1>
-              <p className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">
+              <p className="text-[11px] text-emerald-700 font-bold uppercase tracking-wider">
                 Enumerator
               </p>
             </div>
@@ -3055,7 +3050,7 @@ const AppContent: React.FC = () => {
               <p className="text-xs font-bold text-slate-900">
                 {userProfile?.displayName || user.email}
               </p>
-              <p className="text-[10px] text-emerald-700 font-bold uppercase">ENUMERATOR</p>
+              <p className="text-[11px] text-emerald-700 font-bold uppercase">ENUMERATOR</p>
             </div>
             <button
               onClick={() => setShowProfileModal(true)}
@@ -3106,7 +3101,7 @@ const AppContent: React.FC = () => {
                     Map view for field-collected landmarks. Add and edit features in your assigned
                     wards.
                   </p>
-                  <div className="mt-3 text-[11px] text-blue-700 font-semibold">
+                  <div className="mt-3 text-[12px] text-blue-700 font-semibold">
                     {assignedWardsForFilter.length > 0
                       ? `${assignedWardsForFilter.length} ward${assignedWardsForFilter.length === 1 ? '' : 's'} assigned`
                       : assignedZoneValuesForFilter.length > 0
@@ -3135,7 +3130,7 @@ const AppContent: React.FC = () => {
                     Fill in the questionnaires assigned to you. Drafts are saved between
                     submissions.
                   </p>
-                  <div className="mt-3 text-[11px] text-emerald-700 font-semibold">
+                  <div className="mt-3 text-[12px] text-emerald-700 font-semibold">
                     {(userProfile?.assignedQuestionnaireIds || []).length} questionnaire
                     {(userProfile?.assignedQuestionnaireIds || []).length === 1 ? '' : 's'} assigned
                   </div>
@@ -3229,418 +3224,42 @@ const AppContent: React.FC = () => {
   );
 }
 
-  if (isAdmin && adminMode === 'home') {
-    return (
-      <div className="flex h-[100dvh] flex-col bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/30 font-sans text-slate-800">
-        <header className="bg-white/80 backdrop-blur border-b border-slate-200 px-4 pt-[calc(env(safe-area-inset-top,0px)+0.625rem)] pb-2.5 flex flex-col gap-1 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-md shadow-blue-200">
-                <Shield size={18} className="text-white" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-slate-900 leading-tight flex items-center gap-2">
-                  <img
-                    src="/eqms-logo.png"
-                    alt="EQMS"
-                    className="h-7 w-auto select-none"
-                    draggable={false}
-                  />
-                  <span>Geosurvey</span>
-                </h1>
-                <p className="text-[10px] text-blue-700 font-bold uppercase tracking-wider">
-                  Admin Console
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <NetworkStatusBadge />
-              <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold text-slate-900">
-                  {userProfile?.displayName || user.email}
-                </p>
-                <p className="text-[10px] text-blue-600 font-bold uppercase">ADMIN</p>
-              </div>
-              <button
-                onClick={() => setShowProfileModal(true)}
-                className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all flex items-center gap-1.5 text-xs font-medium"
-                title="My Profile"
-              >
-                <User size={18} />
-                <span className="hidden sm:inline">My Profile</span>
-              </button>
-              <button
-                onClick={() => void logout()}
-                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                title="Logout"
-              >
-                <LogOut size={20} />
-              </button>
-            </div>
-          </div>
-          {currentProject && (
-            <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
-              <div className="text-[11px] text-slate-600 min-w-0 truncate">
-                <span className="font-bold text-slate-400 uppercase tracking-wider mr-1.5">
-                  Project
-                </span>
-                <span className="font-semibold text-slate-800">{currentProject.name}</span>
-                {currentProject.code && (
-                  <span className="text-slate-400 ml-2">· Code {currentProject.code}</span>
-                )}
-              </div>
-              <button
-                onClick={() => setCurrentProject(null)}
-                className="text-[11px] font-semibold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1"
-              >
-                Switch project <ChevronRight size={12} />
-              </button>
-            </div>
-          )}
-        </header>
+  const renderAdminNav = (screen: AdminNavKey) => (
+    <AdminNav
+      active={showUserManagement ? 'users' : showLayerManager ? 'layers' : screen}
+      hasGeo={currentProjectHasGeo}
+      onSelect={(key) => {
+        if (key === 'users') {
+          openUserManagement('pending');
+          return;
+        }
+        setShowUserManagement(false);
+        setShowLayerManager(false);
+        setShowFeatureImportModal(false);
+        if (key === 'projects') {
+          setCurrentProject(null);
+          return;
+        }
+        if (key === 'import-layers') {
+          setAdminMode('geospatial');
+          setShowFeatureImportModal(true);
+          return;
+        }
+        if (key === 'layers') {
+          setAdminMode('geospatial');
+          openLayerManager();
+          return;
+        }
+        setAdminMode(key === 'map' ? 'geospatial' : key === 'surveys' ? 'questionnaire' : 'home');
+      }}
+    />
+  );
 
-        <main className="flex-1 overflow-y-auto px-6 py-10">
-          <div className="max-w-5xl mx-auto">
-            <div className="mb-10 text-center">
-              <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-2">
-                Welcome back, {(userProfile?.displayName || user.email || 'Admin').split(' ')[0]}
-              </h2>
-              <p className="text-slate-500">
-                Choose a workspace to get started. You can switch between modes anytime.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {currentProjectHasGeo && (
-                <button
-                  type="button"
-                  onClick={() => setAdminMode('geospatial')}
-                  className="group relative text-left bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-blue-300 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
-                >
-                  <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 bg-blue-100/60 rounded-full blur-2xl group-hover:bg-blue-200/70 transition-colors" />
-                  <div className="relative">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-200 mb-4">
-                      <MapIcon size={26} className="text-white" />
-                    </div>
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <h3 className="text-lg font-bold text-slate-900">Geospatial Survey</h3>
-                      <ChevronRight
-                        size={18}
-                        className="text-slate-300 group-hover:text-blue-600 group-hover:translate-x-0.5 transition-all"
-                      />
-                    </div>
-                    <p className="text-sm text-slate-500 leading-relaxed">
-                      Manage GeoJSON layers and SHP boundaries, assign zones, review survey GPS pins, edit attributes, and link questionnaire surveys.
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                      {['GeoJSON and SHP layers', 'Zone assignment', 'Survey GPS pins', 'Attribute table', 'Linked questionnaires'].map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-[10px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setAdminMode('questionnaire')}
-                className="group relative text-left bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-xl hover:border-indigo-300 hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
-              >
-                <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 bg-indigo-100/60 rounded-full blur-2xl group-hover:bg-indigo-200/70 transition-colors" />
-                <div className="relative">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-200 mb-4">
-                    <ClipboardList size={26} className="text-white" />
-                  </div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-lg font-bold text-slate-900">Questionnaire Survey</h3>
-                    <ChevronRight
-                      size={18}
-                      className="text-slate-300 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all"
-                    />
-                  </div>
-                  <p className="text-sm text-slate-500 leading-relaxed">
-                    Design and publish surveys: add questions, configure properties, validation
-                    rules and conditional logic. Preview before publishing to the field.
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {['Question types', 'Validation', 'Logic', 'Sections', 'Preview'].map(
-                      (tag) => (
-                        <span
-                          key={tag}
-                          className="text-[10px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full"
-                        >
-                          {tag}
-                        </span>
-                      )
-                    )}
-                  </div>
-                  {!currentProjectHasQuestionnaire && (
-                    <p className="mt-3 text-[11px] font-semibold text-amber-700">
-                      Enumerator questionnaire segment is off — you can still manage surveys here.
-                    </p>
-                  )}
-                </div>
-              </button>
-
-            </div>
-
-            {/* Quick actions row */}
-            <div className="mt-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
-                    <Users size={18} className="text-slate-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">User Management</p>
-                    <p className="text-xs text-slate-500">
-                      Approve enumerators, create accounts and manage access.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => openUserManagement('pending')}
-                  className="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg flex items-center gap-1.5 transition-colors"
-                >
-                  Open <ChevronRight size={14} />
-                </button>
-              </div>
-            </div>
-
-            {/* Danger Zone: Purge Project Survey Database from Server */}
-            <div className="mt-4 bg-rose-50/60 rounded-2xl border border-rose-200 p-5 shadow-sm">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600">
-                    <Trash2 size={18} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-rose-900 flex items-center gap-1.5">
-                      <span>Delete Survey Database</span>
-                      <span className="text-[10px] bg-rose-200 text-rose-800 font-bold px-1.5 py-0.5 rounded uppercase">
-                        Admin Only
-                      </span>
-                    </p>
-                    <p className="text-xs text-rose-700/80">
-                      Permanently wipe all survey responses, questionnaires, and SHP zone data for{' '}
-                      <span className="font-semibold text-rose-950">{currentProject.name}</span> from the server database.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => {
-                    setProjectToPurge(currentProject);
-                    setPurgeConfirmText('');
-                    setPurgeError(null);
-                  }}
-                  className="text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 px-4 py-2 rounded-lg flex items-center gap-1.5 transition-all shadow-sm"
-                >
-                  <Trash2 size={13} />
-                  Delete Database
-                </button>
-              </div>
-            </div>
-          </div>
-        </main>
-        <AppFooter className="border-t border-slate-200 bg-white/70 backdrop-blur" />
-
-        {/* User Management side-panel works on top of the home screen too. */}
-        {showUserManagement && (
-          <div className="fixed top-0 right-0 h-full z-[1003] flex animate-in slide-in-from-right duration-300">
-            <PanelSuspense
-              label="Loading users…"
-              onClose={() => setShowUserManagement(false)}
-            >
-              <UserManagement
-                project={currentProject}
-                initialTab={userManagementTab}
-                onClose={() => setShowUserManagement(false)}
-              />
-            </PanelSuspense>
-          </div>
-        )}
-
-        {/* Project Survey Database Purge Confirmation Modal */}
-        {projectToPurge && (
-          <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-red-100">
-              <div className="bg-gradient-to-r from-red-600 to-rose-700 px-6 py-4 text-white flex items-center gap-3">
-                <div className="p-2 bg-white/10 rounded-xl">
-                  <Trash2 size={22} className="text-white" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold">Delete Survey Database</h3>
-                  <p className="text-xs text-red-100">Project-based server data purge</p>
-                </div>
-              </div>
-
-              <div className="p-6 space-y-4">
-                <div className="bg-red-50 border border-red-200 rounded-xl p-3.5 text-xs text-red-800 space-y-2">
-                  <p className="font-bold flex items-center gap-1.5 text-red-900">
-                    <AlertCircle size={15} /> Warning: Irreversible Action
-                  </p>
-                  <p>
-                    This will permanently delete all survey data stored on the server for project{' '}
-                    <span className="font-bold underline">{projectToPurge.name}</span> (Code: {projectToPurge.code}):
-                  </p>
-                  <ul className="list-disc pl-4 space-y-1 text-red-700">
-                    <li>All submitted questionnaire responses and survey records</li>
-                    <li>All questionnaires and questions created under this project</li>
-                    <li>All uploaded zone layers, SHP polygon boundaries and geofences</li>
-                    <li>All user enumerator task assignments for this project</li>
-                  </ul>
-                </div>
-
-                {purgeError && (
-                  <p className="text-xs text-red-600 bg-red-50 p-2.5 rounded-lg border border-red-200">
-                    {purgeError}
-                  </p>
-                )}
-
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-slate-700 block">
-                    To confirm, type <span className="font-mono font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded border border-red-200">DELETE</span> below:
-                  </label>
-                  <input
-                    type="text"
-                    value={purgeConfirmText}
-                    onChange={(e) => setPurgeConfirmText(e.target.value)}
-                    placeholder="Type DELETE to confirm"
-                    disabled={purgingProject}
-                    className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none uppercase font-mono tracking-wider"
-                    autoFocus
-                  />
-                </div>
-
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!purgingProject) {
-                        setProjectToPurge(null);
-                        setPurgeConfirmText('');
-                        setPurgeError(null);
-                      }
-                    }}
-                    disabled={purgingProject}
-                    className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!projectToPurge) return;
-                      try {
-                        setPurgingProject(true);
-                        setPurgeError(null);
-                        await deleteProjectDatabase(projectToPurge.id);
-                        clearCachedZoneBundle(projectToPurge.id);
-                        setProjectToPurge(null);
-                        setPurgeConfirmText('');
-                        setCurrentProject(null);
-                      } catch (e) {
-                        setPurgeError(e instanceof Error ? e.message : String(e));
-                      } finally {
-                        setPurgingProject(false);
-                      }
-                    }}
-                    disabled={purgeConfirmText.trim() !== 'DELETE' || purgingProject}
-                    className="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg shadow-sm flex items-center gap-1.5 transition"
-                  >
-                    {purgingProject ? (
-                      <>
-                        <Loader2 size={14} className="animate-spin" /> Purging from Server…
-                      </>
-                    ) : (
-                      <>
-                        <Trash2 size={14} /> Permanently Delete
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-        <ProfileModal isOpen={showProfileModal} onClose={() => setShowProfileModal(false)} />
-      </div>
-    );
-  }
-
-  if (isAdmin && adminMode === 'questionnaire') {
-    return (
-      <>
-        <Suspense fallback={<ScreenFallback label="Loading questionnaires…" />}>
-          <QuestionnaireManager
-            project={currentProject}
-            onClose={() => setAdminMode('home')}
-            onSelectQuestionnaire={(questionnaire) => {
-              setSelectedQuestionnaire(questionnaire);
-              setAdminMode(currentProjectHasGeo ? 'geospatial' : 'home');
-            }}
-          />
-        </Suspense>
-        {showUserManagement && (
-          <div className="fixed top-0 right-0 h-full z-[1003] flex animate-in slide-in-from-right duration-300">
-            <PanelSuspense
-              label="Loading users…"
-              onClose={() => setShowUserManagement(false)}
-            >
-              <UserManagement
-                project={currentProject}
-                initialTab={userManagementTab}
-                onClose={() => setShowUserManagement(false)}
-              />
-            </PanelSuspense>
-          </div>
-        )}
-      </>
-    );
-  }
-
-  if (isAdmin && !currentProjectHasGeo) {
-    return (
-      <>
-        <Suspense fallback={<ScreenFallback label="Loading questionnaires…" />}>
-          <QuestionnaireManager
-            project={currentProject}
-            onClose={() => setAdminMode('home')}
-            onSelectQuestionnaire={(questionnaire) => {
-              setSelectedQuestionnaire(questionnaire);
-              setAdminMode('questionnaire');
-            }}
-          />
-        </Suspense>
-        {showUserManagement && (
-          <div className="fixed top-0 right-0 h-full z-[1003] flex animate-in slide-in-from-right duration-300">
-            <PanelSuspense
-              label="Loading users…"
-              onClose={() => setShowUserManagement(false)}
-            >
-              <UserManagement
-                project={currentProject}
-                initialTab={userManagementTab}
-                onClose={() => setShowUserManagement(false)}
-              />
-            </PanelSuspense>
-          </div>
-        )}
-      </>
-    );
-  }
-
-  return (
-    <div className="flex h-[100dvh] max-h-[100dvh] min-h-0 flex-col overflow-hidden bg-slate-50 font-sans text-slate-800">
-      {/* Header */}
+  // One header for the map and Surveys, so both screens look the same.
+  const renderAppHeader = (screen: AdminNavKey) => (
       <header className="bg-white border-b border-slate-200 shadow-sm z-[1001] shrink-0 pt-[env(safe-area-inset-top,0px)]">
-        <div className="h-16 px-3 sm:px-4 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <div className="min-h-16 px-3 sm:px-4 flex flex-wrap items-center justify-between gap-x-2">
+          <div className="flex h-16 min-w-0 items-center gap-2 sm:gap-3">
           <div>
             <h1 className="text-base sm:text-lg font-bold text-slate-900 leading-tight flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
               <img
@@ -3654,12 +3273,18 @@ const AppContent: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        {isAdmin && (
+          <div className="order-last w-full min-[1100px]:order-none min-[1100px]:w-auto">{renderAdminNav(screen)}</div>
+        )}
+
+        <div className="flex h-16 shrink-0 items-center gap-2 sm:gap-3">
           <NetworkStatusBadge compactOnMobile />
-          <div title={enumeratorSyncUi.label} className={`${isAdmin ? 'hidden md:flex' : 'flex'} items-center gap-2 px-2 sm:px-3 py-1.5 bg-slate-50 rounded-full border border-slate-100`}>
+          {!isAdmin && (
+          <div title={enumeratorSyncUi.label} className={`flex items-center gap-2 px-2 sm:px-3 py-1.5 bg-slate-50 rounded-full border border-slate-100`}>
             <div className={`w-2 h-2 rounded-full ${enumeratorSyncUi.dotClass}`}></div>
             <span className="hidden sm:inline text-xs font-medium text-slate-600">{enumeratorSyncUi.label}</span>
           </div>
+          )}
           {assignedWardsForFilter.length > 0 && !isAdmin && (
             <div
               className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 rounded-full border border-indigo-100 max-w-[min(100vw-12rem,320px)]"
@@ -3689,96 +3314,26 @@ const AppContent: React.FC = () => {
             </div>
           )}
           
-          <div className="flex items-center gap-3 border-l border-slate-200 pl-4 ml-4">
+          <div className="flex items-center gap-2 border-l border-slate-200 pl-3">
             {/* Dual-task enumerators land on the map and can open the regular
                 assigned questionnaire list from here. */}
             {isAdmin && (
               <>
-                <button
-                  onClick={() => setAdminMode('home')}
-                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                  title="Switch survey mode"
-                >
-                  <LayoutGrid size={20} />
-                </button>
                 {currentProject && (
                   <button
                     onClick={() => setCurrentProject(null)}
-                    className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded-lg max-w-[18rem] truncate"
+                    className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-100 rounded-lg max-w-[18rem] truncate"
                     title={`Switch project · current: ${currentProject.name}`}
                   >
                     <Folder size={13} className="shrink-0" />
                     <span className="truncate">{currentProject.name}</span>
                   </button>
                 )}
-                {currentProject && currentProjectHasGeo && (
-                  <div className="relative hidden sm:block">
-                    <button
-                      type="button"
-                      aria-expanded={showGeospatialLayerMenu}
-                      onClick={() => setShowGeospatialLayerMenu((open) => !open)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg"
-                      title="Import map data and manage project layers"
-                    >
-                      <Layers size={13} className="shrink-0" />
-                      Manage Layers
-                      <ChevronRight size={12} className={`transition-transform ${showGeospatialLayerMenu ? 'rotate-90' : ''}`} />
-                    </button>
-                    {showGeospatialLayerMenu && (
-                      <>
-                        <button
-                          type="button"
-                          aria-label="Close layer menu"
-                          className="fixed inset-0 z-[1001] cursor-default"
-                          onClick={() => setShowGeospatialLayerMenu(false)}
-                        />
-                        <div className="absolute right-0 top-full z-[1002] mt-2 w-72 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowGeospatialLayerMenu(false);
-                              setShowFeatureImportModal(true);
-                            }}
-                            className="flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left hover:bg-emerald-50"
-                          >
-                            <FileUp size={16} className="mt-0.5 shrink-0 text-emerald-700" />
-                            <span>
-                              <span className="block text-xs font-semibold text-slate-800">Import map layers</span>
-                              <span className="mt-0.5 block text-[10px] leading-relaxed text-slate-500">Add multiple GeoJSON or Shapefile ZIP files as separately toggleable layers.</span>
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowGeospatialLayerMenu(false);
-                              openLayerManager();
-                            }}
-                            className="flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left hover:bg-sky-50"
-                          >
-                            <Layers size={16} className="mt-0.5 shrink-0 text-sky-700" />
-                            <span>
-                              <span className="block text-xs font-semibold text-slate-800">Manage uploaded layers</span>
-                              <span className="mt-0.5 block text-[10px] leading-relaxed text-slate-500">Configure layer tables, colors, opacity, labels, and deletion.</span>
-                            </span>
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                <button 
-                  onClick={() => openUserManagement('pending')}
-                  className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
-                  title="Manage Users"
-                >
-                  <UserPlus size={20} />
-                </button>
               </>
             )}
-            <div className="text-right hidden sm:block">
+            <div className={`text-right hidden ${isAdmin ? 'min-[1400px]:block' : 'sm:block'}`}>
               <p className="text-xs font-bold text-slate-900">{userProfile?.displayName || user.email}</p>
-              <p className="text-[10px] text-blue-600 font-bold uppercase">{isAdmin ? 'ADMIN' : 'ENUMERATOR'}</p>
+              <p className="text-[11px] text-blue-600 font-bold uppercase">{userProfile?.role === 'team' ? 'TEAM' : isAdmin ? 'ADMIN' : 'ENUMERATOR'}</p>
             </div>
             <button
               onClick={() => setShowProfileModal(true)}
@@ -3804,6 +3359,77 @@ const AppContent: React.FC = () => {
         </div>
         </div>
       </header>
+  );
+
+  if (isAdmin && adminMode === 'questionnaire') {
+    return (
+      <>
+        <Suspense fallback={<ScreenFallback label="Loading questionnaires…" />}>
+          <QuestionnaireManager
+            project={currentProject}
+            appHeader={renderAppHeader('surveys')}
+            onClose={() => setCurrentProject(null)}
+            onSelectQuestionnaire={(questionnaire) => {
+              setSelectedQuestionnaire(questionnaire);
+              setAdminMode(currentProjectHasGeo ? 'geospatial' : 'home');
+            }}
+          />
+        </Suspense>
+        <ProfileModal isOpen={showProfileModal} onClose={() => setShowProfileModal(false)} />
+        {showUserManagement && (
+          <div className="fixed top-0 right-0 h-full w-full sm:w-auto z-[1008] flex animate-in slide-in-from-right duration-300">
+            <PanelSuspense
+              label="Loading users…"
+              onClose={() => setShowUserManagement(false)}
+            >
+              <UserManagement
+                project={currentProject}
+                initialTab={userManagementTab}
+                onClose={() => setShowUserManagement(false)}
+              />
+            </PanelSuspense>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  if (isAdmin && !currentProjectHasGeo) {
+    return (
+      <>
+        <Suspense fallback={<ScreenFallback label="Loading questionnaires…" />}>
+          <QuestionnaireManager
+            project={currentProject}
+            appHeader={renderAppHeader('surveys')}
+            onClose={() => setCurrentProject(null)}
+            onSelectQuestionnaire={(questionnaire) => {
+              setSelectedQuestionnaire(questionnaire);
+              setAdminMode('questionnaire');
+            }}
+          />
+        </Suspense>
+        <ProfileModal isOpen={showProfileModal} onClose={() => setShowProfileModal(false)} />
+        {showUserManagement && (
+          <div className="fixed top-0 right-0 h-full w-full sm:w-auto z-[1008] flex animate-in slide-in-from-right duration-300">
+            <PanelSuspense
+              label="Loading users…"
+              onClose={() => setShowUserManagement(false)}
+            >
+              <UserManagement
+                project={currentProject}
+                initialTab={userManagementTab}
+                onClose={() => setShowUserManagement(false)}
+              />
+            </PanelSuspense>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <div className="flex h-[100dvh] max-h-[100dvh] min-h-0 flex-col overflow-hidden bg-slate-50 font-sans text-slate-800">
+      {renderAppHeader('map')}
 
       {/* Main Layout */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
@@ -3815,12 +3441,12 @@ const AppContent: React.FC = () => {
                 <div className="flex min-w-0 items-center gap-2">
                   <MapIcon size={16} className="shrink-0 text-blue-600" />
                   <span className="truncate text-xs font-bold text-slate-800">Survey map</span>
-                  <span className="hidden text-[10px] text-slate-500 sm:inline">Tap a survey feature to continue</span>
+                  <span className="hidden text-[11px] text-slate-500 sm:inline">Tap a survey feature to continue</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setEnumeratorMapCollapsed((collapsed) => !collapsed)}
-                  className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"
+                  className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
                   aria-expanded={!enumeratorMapCollapsed}
                 >
                   {enumeratorMapCollapsed ? 'Show map' : 'Collapse map'}
@@ -3879,7 +3505,7 @@ const AppContent: React.FC = () => {
                 default basemap view never flashes before fitting to zones. */}
             {geospatialMapMode && zonesLoading && (
               <div className="pointer-events-none absolute left-3 top-3 z-[600]">
-                <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow">
+                <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[12px] font-medium text-slate-700 shadow">
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-sky-600" />
                   <span className="text-sm font-medium text-slate-700">
                     Loading project survey area…
@@ -3889,7 +3515,7 @@ const AppContent: React.FC = () => {
             )}
             {isApprovedEnumerator && enumeratorHasGeoTasks && !enumeratorMapCollapsed && (enumeratorMapProjectsLoading || featuresInitialLoading) && (
               <div className="pointer-events-none absolute right-3 top-3 z-[610]">
-                <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-slate-700 shadow">
+                <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-[12px] font-medium text-slate-700 shadow">
                   <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-sky-600" />
                   <span className="text-sm font-medium text-slate-700">Loading your assigned survey map…</span>
                 </div>
@@ -3957,7 +3583,7 @@ const AppContent: React.FC = () => {
                 >
                   <span className="min-w-0">
                     <span className="block text-xs font-bold text-slate-800">Survey summary</span>
-                    <span className="block truncate text-[10px] text-slate-500">
+                    <span className="block truncate text-[11px] text-slate-500">
                       {visibleFeatures.length.toLocaleString()} map features · {enumeratorQuestionnaireSummary.total.toLocaleString()} responses
                     </span>
                   </span>
@@ -4015,10 +3641,10 @@ const AppContent: React.FC = () => {
                   <table className="w-full text-left border-collapse">
                     <thead className="bg-slate-50 border-b border-slate-100">
                       <tr>
-                        <th className="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ward / Feature</th>
-                        <th className="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Type / Enumerator</th>
-                        <th className="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</th>
-                        <th className="px-4 py-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Actions</th>
+                        <th className="px-4 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Ward / Feature</th>
+                        <th className="px-4 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Type / Enumerator</th>
+                        <th className="px-4 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Status</th>
+                        <th className="px-4 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -4039,7 +3665,7 @@ const AppContent: React.FC = () => {
                                   </span>
                                   <span>
                                     Ward {parseWardNumber(row.wardLabel) ?? row.wardLabel}{' '}
-                                    <span className="text-[10px] text-slate-500">
+                                    <span className="text-[11px] text-slate-500">
                                       (Total: {row.features.length})
                                     </span>
                                   </span>
@@ -4081,22 +3707,22 @@ const AppContent: React.FC = () => {
                                           onClick={() => toggleCategoryExpanded(row.wardKey, grp.category)}
                                           className="inline-flex items-center gap-2 text-xs font-bold text-teal-900"
                                         >
-                                          <span className="inline-flex items-center justify-center h-4 w-4 rounded border border-teal-300 bg-white text-teal-800 text-[10px] leading-none">
+                                          <span className="inline-flex items-center justify-center h-4 w-4 rounded border border-teal-300 bg-white text-teal-800 text-[11px] leading-none">
                                             {catExpanded ? '−' : '+'}
                                           </span>
                                           <span>
                                             {grp.category}{' '}
-                                            <span className="text-[10px] font-normal text-teal-700">
+                                            <span className="text-[11px] font-normal text-teal-700">
                                               ({grp.features.length})
                                             </span>
                                           </span>
                                         </button>
                                       </td>
-                                      <td className="px-4 py-2 text-[10px] text-teal-800/80">Category group</td>
-                                      <td className="px-4 py-2 text-[10px] text-teal-800">
+                                      <td className="px-4 py-2 text-[11px] text-teal-800/80">Category group</td>
+                                      <td className="px-4 py-2 text-[11px] text-teal-800">
                                         {gp} P / {gv} V / {gr} R
                                       </td>
-                                      <td className="px-4 py-2 text-[10px] text-teal-700">
+                                      <td className="px-4 py-2 text-[11px] text-teal-700">
                                         {catExpanded ? 'Expanded' : 'Collapsed'}
                                       </td>
                                     </tr>
@@ -4113,7 +3739,7 @@ const AppContent: React.FC = () => {
                                                 {landmarkAttributesForTable(f.attributes || {}).map(([k, v]) => (
                                                   <span
                                                     key={k}
-                                                    className="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase"
+                                                    className="text-[11px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase"
                                                   >
                                                     {k}: {v}
                                                   </span>
@@ -4125,7 +3751,7 @@ const AppContent: React.FC = () => {
                                             </td>
                                             <td className="px-4 py-3">
                                               <span
-                                                className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
+                                                className={`px-2 py-1 rounded-full text-[11px] font-bold uppercase ${
                                                   effectiveStatus === 'verified'
                                                     ? 'bg-green-100 text-green-700'
                                                     : effectiveStatus === 'rejected'
@@ -4185,7 +3811,7 @@ const AppContent: React.FC = () => {
 
         {/* User Management Overlay */}
         {isAdmin && showUserManagement && (
-          <div className="absolute top-0 left-0 h-full z-[1003] flex animate-in slide-in-from-left duration-300">
+          <div className="absolute top-0 left-0 h-full w-full sm:w-auto z-[1003] flex animate-in slide-in-from-left duration-300">
             <PanelSuspense
               label="Loading users…"
               onClose={() => setShowUserManagement(false)}
@@ -4214,8 +3840,12 @@ const AppContent: React.FC = () => {
           </div>
         )}
         {isAdmin && showLayerManager && currentProject && (
-          <div className="absolute top-0 left-0 h-full z-[1003] flex animate-in slide-in-from-left duration-300">
-            <Suspense fallback={<ScreenFallback />}>
+          <div className="absolute top-0 left-0 h-full w-full sm:w-auto z-[1003] flex animate-in slide-in-from-left duration-300">
+            <PanelSuspense
+              label="Loading layers…"
+              onClose={() => setShowLayerManager(false)}
+              widthClass="w-screen sm:w-[440px] md:w-[500px] lg:w-[540px]"
+            >
               <GeospatialLayerManager
                 projectId={currentProject.id}
                 activeSurveyLayerKeys={currentProject.activeSurveyLayerKeys || []}
@@ -4244,15 +3874,16 @@ const AppContent: React.FC = () => {
                   setCurrentProject(item);
                 }}
               />
-            </Suspense>
+            </PanelSuspense>
           </div>
         )}
 
         {/* Geospatial Feature Import (GeoJSON: Point, Line, Polygon) */}
         {isAdmin && showFeatureImportModal && currentProject && (
-          <div className="absolute inset-0 z-[1005] bg-slate-900/60 flex items-center justify-center p-4">
+          <div className="absolute top-0 left-0 h-full w-full sm:w-auto z-[1005] flex animate-in slide-in-from-left duration-300">
             <PanelSuspense
-              label="Loading import modal…"
+              label="Loading import panel…"
+              widthClass="w-screen sm:w-[440px] md:w-[500px] lg:w-[540px]"
               onClose={() => setShowFeatureImportModal(false)}
             >
               <GeospatialFeatureImportModal
@@ -4277,7 +3908,7 @@ const AppContent: React.FC = () => {
                   </div>
                   <div>
                     <h3 className="font-bold text-sm text-slate-900">Select Questionnaire</h3>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[12px] text-slate-500">
                       Link survey to feature #{linkedSurveyFeature.id.slice(0, 10)}
                     </p>
                   </div>
@@ -4316,11 +3947,11 @@ const AppContent: React.FC = () => {
                           {q.title || 'Untitled Questionnaire'}
                         </p>
                         {q.description && (
-                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                          <p className="text-[12px] text-slate-500 truncate mt-0.5">
                             {q.description}
                           </p>
                         )}
-                        <p className="text-[10px] text-slate-400 mt-1 font-mono">
+                        <p className="text-[11px] text-slate-400 mt-1 font-mono">
                           {q.questions?.length || 0} questions
                         </p>
                       </div>
@@ -4441,7 +4072,7 @@ const AppContent: React.FC = () => {
                   <span className="text-sm shrink-0">⚠️</span>
                   <div>
                     <p className="font-semibold text-amber-950">Outside Assigned Boundary</p>
-                    <p className="mt-0.5 text-[11px] text-amber-800 leading-snug">
+                    <p className="mt-0.5 text-[12px] text-amber-800 leading-snug">
                       This feature is outside your assigned boundary ({boundaryCheck.assignedValues.join(', ')} + {boundaryCheck.bufferMeters}m buffer). Please verify before editing or surveying.
                     </p>
                   </div>
@@ -4562,7 +4193,7 @@ const AppContent: React.FC = () => {
               </div>
               <div className="space-y-3 text-xs">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Layer</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Layer</p>
                   <p className="font-semibold text-slate-800 truncate" title={zoneLayer?.name}>
                     {zoneLayer?.name || 'Zones'}
                   </p>
@@ -4594,13 +4225,13 @@ const AppContent: React.FC = () => {
                     <span className="text-slate-500">Boundary applies to</span>
                     <span className="font-bold text-slate-800">
                       {currentProject?.segments?.boundaryAppliesTo === 'both'
-                        ? 'Geo + Qsn'
+                        ? 'Map + Questionnaire'
                         : currentProject?.segments?.boundaryAppliesTo === 'questionnaire'
                           ? 'Questionnaire'
                           : currentProject?.segments?.boundaryAppliesTo === 'geospatial'
                             ? 'Geospatial'
                             : questionnaireStrictGeofence
-                              ? 'Qsn (legacy)'
+                              ? 'Questionnaire (old)'
                               : '—'}
                     </span>
                   </div>
@@ -4608,7 +4239,7 @@ const AppContent: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openLayerManager()}
-                  className="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[10px] font-bold uppercase transition-colors flex items-center justify-center gap-1"
+                  className="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[11px] font-bold uppercase transition-colors flex items-center justify-center gap-1"
                 >
                   <Layers size={12} />
                   Manage map layers
@@ -4617,7 +4248,7 @@ const AppContent: React.FC = () => {
                   type="button"
                   onClick={() => setAdminFeaturesRefreshKey((k) => k + 1)}
                   disabled={featuresLoading}
-                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-bold uppercase transition-colors disabled:opacity-60 flex items-center justify-center gap-1"
+                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold uppercase transition-colors disabled:opacity-60 flex items-center justify-center gap-1"
                 >
                   <RefreshCw size={12} className={featuresLoading ? 'animate-spin' : ''} />
                   {featuresLoading ? 'Loading…' : 'Refresh map data'}
@@ -4626,19 +4257,19 @@ const AppContent: React.FC = () => {
                 <div className="border-t border-slate-200 pt-3 mt-1">
                   <div className="flex items-center gap-1.5 mb-1.5">
                     <MapPin size={14} className="text-slate-600 shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                       By zone value
                       {zoneLayer?.assignmentField ? ` · ${zoneLayer.assignmentField}` : ''}
                     </span>
                   </div>
-                  <p className="text-[9px] text-slate-400 mb-2 leading-snug">
+                  <p className="text-[11px] text-slate-400 mb-2 leading-snug">
                     Survey area = imported SHP. Assign enumerators in User Management by these values.
                   </p>
                   {zoneWorkspaceByValue.length === 0 ? (
-                    <p className="text-[10px] text-slate-400 italic">No zone values yet.</p>
+                    <p className="text-[11px] text-slate-400 italic">No zone values yet.</p>
                   ) : (
                     <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-100">
-                      <table className="w-full text-[10px]">
+                      <table className="w-full text-[11px]">
                         <thead>
                           <tr className="bg-slate-50 text-slate-500">
                             <th className="text-left px-1.5 py-1 font-semibold">Value</th>
@@ -4689,7 +4320,7 @@ const AppContent: React.FC = () => {
                 <Shield size={16} className="text-blue-600" />
                 <span className="text-xs font-bold uppercase tracking-wider">Quality Control</span>
               </div>
-              <p className="text-[9px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-3 leading-snug">
+              <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-3 leading-snug">
                 Legacy landmark QC. For any project, import a zone SHP (Zones) to use the generic geospatial workspace.
               </p>
               <div className="space-y-3">
@@ -4722,7 +4353,7 @@ const AppContent: React.FC = () => {
                   onClick={() => setAdminFeaturesRefreshKey((k) => k + 1)}
                   disabled={featuresLoading}
                   title="Reloads Firestore features and re-fetches landmark reference GeoJSON (no stale browser cache)."
-                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-bold uppercase transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-1"
+                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold uppercase transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-1"
                 >
                   <RefreshCw size={12} className={featuresLoading ? 'animate-spin' : ''} />
                   {featuresLoading ? 'Loading…' : 'Refresh map data'}
@@ -4730,7 +4361,7 @@ const AppContent: React.FC = () => {
                 <button 
                   onClick={importLandmarkGeoJson}
                   disabled={isImportingLandmarks}
-                  className="w-full mt-1 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg text-[10px] font-bold uppercase transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full mt-1 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg text-[11px] font-bold uppercase transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isImportingLandmarks ? 'Importing Landmarks...' : 'Import Landmark GeoJSON'}
                 </button>
@@ -4747,7 +4378,7 @@ const AppContent: React.FC = () => {
                         }}
                       />
                     </div>
-                    <p className="text-[10px] text-slate-600">
+                    <p className="text-[11px] text-slate-600">
                       {importProgress.processed}/{importProgress.total} processed | Written: {importProgress.written} | Previous data removed: {importProgress.previousRemoved}
                     </p>
                   </div>
@@ -4755,20 +4386,20 @@ const AppContent: React.FC = () => {
                 <button
                   onClick={downloadChangedLandmarkShp}
                   disabled={isImportingLandmarks}
-                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-bold uppercase transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold uppercase transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   Download Changed SHP
                 </button>
                 <button
                   onClick={downloadFullLandmarkShp}
                   disabled={isImportingLandmarks}
-                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[10px] font-bold uppercase transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-bold uppercase transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   Download Full SHP
                 </button>
                 {importNotice && (
                   <div
-                    className={`text-[10px] font-semibold rounded-lg px-2 py-1 ${
+                    className={`text-[11px] font-semibold rounded-lg px-2 py-1 ${
                       importNotice.type === 'success'
                         ? 'bg-emerald-100 text-emerald-700'
                         : 'bg-red-100 text-red-700'
@@ -4781,15 +4412,15 @@ const AppContent: React.FC = () => {
                 <div className="border-t border-slate-200 pt-3 mt-1">
                   <div className="flex items-center gap-1.5 mb-1.5">
                     <Users size={14} className="text-slate-600 shrink-0" />
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                       By enumerator
                     </span>
                   </div>
-                  <p className="text-[9px] text-slate-400 mb-2 leading-snug">
+                  <p className="text-[11px] text-slate-400 mb-2 leading-snug">
                     Imported + new added landmark points: pending / verified / rejected by task ward (same rules as map).
                   </p>
                   <div className="max-h-56 overflow-y-auto rounded-lg border border-slate-100">
-                    <table className="w-full text-[10px]">
+                    <table className="w-full text-[11px]">
                       <thead>
                         <tr className="bg-slate-50 text-slate-500">
                           <th className="text-left px-1.5 py-1 font-semibold">Name</th>
@@ -4852,19 +4483,19 @@ const AppContent: React.FC = () => {
                   <div className="border-t border-slate-100 pt-3 mt-3">
                     <div className="flex items-center gap-1.5 mb-1.5">
                       <Layers size={14} className="text-slate-600 shrink-0" />
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                         By category
                       </span>
                     </div>
-                    <p className="text-[9px] text-slate-400 mb-2 leading-snug">
+                    <p className="text-[11px] text-slate-400 mb-2 leading-snug">
                       Same landmark scope as enumerator rows; counts by{' '}
                       <span className="font-semibold text-slate-500">Category</span> attribute (P / V / R / N / Σ).
                     </p>
                     {adminLandmarksByCategory.length === 0 ? (
-                      <p className="text-[10px] text-slate-400 italic py-1">No enumerator-scope landmarks loaded.</p>
+                      <p className="text-[11px] text-slate-400 italic py-1">No enumerator-scope landmarks loaded.</p>
                     ) : (
                       <div className="max-h-56 overflow-y-auto rounded-lg border border-slate-100">
-                        <table className="w-full text-[10px]">
+                        <table className="w-full text-[11px]">
                           <thead>
                             <tr className="bg-slate-50 text-slate-500">
                               <th className="text-left px-1.5 py-1 font-semibold">Category</th>
@@ -4955,7 +4586,7 @@ const AppContent: React.FC = () => {
               </div>
               {enumeratorQcExpanded && (
                 <>
-                  <p className="text-[10px] text-slate-500 mb-3 leading-snug">
+                  <p className="text-[11px] text-slate-500 mb-3 leading-snug">
                     Your wards:{' '}
                     <span className="font-semibold text-slate-700">
                       {assignedWardsForFilter.length <= 2
